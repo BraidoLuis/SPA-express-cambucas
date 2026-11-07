@@ -136,7 +136,7 @@ export function LegalPageShell({
 
               <p>
                 <b>Endereço:</b> Avenida Dedo de Deus, 1200,
-                Centro, Guapimirim — RJ, CEP 25940-000
+                2º Andar – Cantagalo, Guapimirim — RJ, CEP 25945-412
               </p>
             </div>
           </section>

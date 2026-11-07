@@ -27,10 +27,10 @@ const daySpaJsonLd = {
 
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Av. Dedo de Deus, 1200 - Centro",
+    streetAddress: "Avenida Dedo de Deus, 1200 – 2º Andar – Cantagalo",
     addressLocality: "Guapimirim",
     addressRegion: "RJ",
-    postalCode: "25940-000",
+    postalCode: "25945-412",
     addressCountry: "BR",
   },
 

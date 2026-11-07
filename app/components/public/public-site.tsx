@@ -693,12 +693,12 @@ export function PublicSite({
             <MapPin aria-hidden="true" />
             <div>
               <b>Estação Cambucás</b>
-              <p>Avenida Dedo de Deus, 1200 · Centro, Guapimirim — RJ</p>
-              <small>CEP 25940-000</small>
+              <p>Avenida Dedo de Deus, 1200 – 2º Andar – Cantagalo, Guapimirim – RJ</p>
+              <small>CEP 25945-412</small>
             </div>
           </div>
           <a
-            href="https://www.google.com/maps/search/?api=1&query=Esta%C3%A7%C3%A3o+Cambuc%C3%A1s%2C+Avenida+Dedo+de+Deus%2C+1200%2C+Centro%2C+Guapimirim%2C+RJ%2C+25940-000"
+            href="https://www.google.com/maps/dir/?api=1&destination=Avenida%20Dedo%20de%20Deus%2C%201200%20%E2%80%93%202%C2%BA%20Andar%20%E2%80%93%20Cantagalo%2C%20Guapimirim%20%E2%80%93%20RJ%2C%2025945-412"
             target="_blank"
             rel="noreferrer"
           >
