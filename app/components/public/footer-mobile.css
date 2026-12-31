@@ -2,7 +2,7 @@
 
 @media (max-width: 760px) {
   .public-site > footer {
-    padding: 24px 20px 16px;
+    padding: 24px 20px calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
   .public-site .footer-top {
@@ -62,5 +62,11 @@
     margin-top: 16px;
     padding-top: 12px;
     gap: 6px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 760px) {
+  .public-site > footer {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
   }
 }
