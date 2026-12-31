@@ -2,9 +2,9 @@
 .public-header nav :is(a, button),
 .public-header .header-actions button.primary {
   font-family: var(--font-header), Arial, sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.035em;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .public-site > .spa-floating-actions .floating-booking-cta {

@@ -83,9 +83,9 @@ const sans = localFont({
 });
 
 const headerFont = localFont({
-  src: "./fonts/manrope/Manrope-Variable.ttf",
+  src: "./fonts/dm-sans/DMSans-Variable.ttf",
   variable: "--font-header",
-  weight: "200 800",
+  weight: "100 1000",
   style: "normal",
   display: "swap",
 });
