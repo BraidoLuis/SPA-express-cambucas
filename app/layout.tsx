@@ -8,6 +8,7 @@ import "./components/public/about-carousel.css";
 import "./components/public/service-cards.css";
 import "./components/public/location-map.css";
 import "./components/public/footer-mobile.css";
+import "./components/shared/catalog-filters.css";
 
 const siteUrl = "https://www.spaexpresscambucas.com.br";
 

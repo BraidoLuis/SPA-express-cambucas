@@ -95,9 +95,11 @@ function compactBusinessHours(hours: string[]) {
 
 export function PublicSite({
   openBooking,
+  openSlotBooking,
   goAdmin,
 }: {
   openBooking: (service?: string) => void;
+  openSlotBooking: (target: ServiceCardTarget) => void;
   goAdmin: () => void;
 }) {
   const [menu, setMenu] = useState(false);
@@ -113,6 +115,7 @@ export function PublicSite({
   const heroTouch = useRef<{ x: number; y: number } | null>(null);
   const heroSwipeTime = useRef(0);
   const homeCarousel = useRef<HTMLDivElement>(null);
+  const [homeNavigation, setHomeNavigation] = useState({ previous: false, next: false });
   const [catalog, setCatalog] = useState<Service[]>(fallbackServices);
   const [publicSettings, setPublicSettings] =
   useState<PublicSpaSettings | null>(null);
@@ -181,6 +184,24 @@ export function PublicSite({
   const professionalOptions = useMemo(() => Array.from(new Map(catalog.filter((item) => item.professionalId).map((item) => [item.professionalId!, { id: item.professionalId!, name: item.professionalFullName || item.professional }])).values()).sort((a, b) => a.name.localeCompare(b.name)), [catalog]);
   const visibleServices = catalog.filter((item) => (homeFilter === "Todos" || item.category === homeFilter) && (homeProfessional === "all" || item.professionalId === homeProfessional) && matchesServiceSearch(item.name, homeSearch));
   useEffect(() => {
+    const carousel = homeCarousel.current;
+    if (!carousel) return;
+    const update = () => {
+      const previous = carousel.scrollLeft > 2;
+      const next = carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 2;
+      setHomeNavigation((current) => current.previous === previous && current.next === next ? current : { previous, next });
+    };
+    const frame = requestAnimationFrame(update);
+    const observer = new ResizeObserver(update);
+    observer.observe(carousel);
+    carousel.addEventListener("scroll", update, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      carousel.removeEventListener("scroll", update);
+    };
+  }, [catalog, homeFilter, homeProfessional, homeSearch]);
+  useEffect(() => {
     if (requestedCard && focusedCard.current !== requestedCard && focusServiceCard(requestedCard)) {
       focusedCard.current = requestedCard;
     }
@@ -188,6 +209,7 @@ export function PublicSite({
 
   function openCardFromLia(target?: ServiceCardTarget) {
     if (!target) { openBooking(); return; }
+    if (target.date && target.time) { openSlotBooking(target); return; }
     setHomeFilter("Todos");
     setHomeProfessional("all");
     setHomeSearch("");
@@ -602,36 +624,30 @@ export function PublicSite({
             </div>
           </div>
           <div className="services-tools catalog-controls">
-            <ServiceSearch
-              value={homeSearch}
-              onChange={setHomeSearch}
-            />
-            <div className="service-filter-buttons">
+            <div className="catalog-fields">
+              <ServiceSearch value={homeSearch} onChange={setHomeSearch} />
+              <ProfessionalFilter options={professionalOptions} value={homeProfessional} onChange={setHomeProfessional} />
+            </div>
+            <div className="catalog-category-row">
+              <div className="catalog-category-field">
+                <span className="catalog-field-label">Categoria</span>
+                <div className="service-filter-buttons">
               {serviceFilters.map((f) => (
                 <button
+                  type="button"
                   className={homeFilter === f ? "active" : ""}
+                  aria-pressed={homeFilter === f}
                   onClick={() => setHomeFilter(f)}
                   key={f}
                 >
                   {f}
                 </button>
               ))}
-            </div>
-            <div className="catalog-professional-controls">
-              <ProfessionalFilter options={professionalOptions} value={homeProfessional} onChange={setHomeProfessional} />
-              <div className="carousel-arrows">
-                <button
-                  onClick={() => slideHome(-1)}
-                  aria-label="Serviços anteriores"
-                >
-                  <ChevronLeft aria-hidden="true" />
-                </button>
-                <button
-                  onClick={() => slideHome(1)}
-                  aria-label="Próximos serviços"
-                >
-                  <ChevronRight aria-hidden="true" />
-                </button>
+                </div>
+              </div>
+              <div className="carousel-arrows" aria-label="Navegação dos serviços">
+                <button type="button" disabled={!homeNavigation.previous} onClick={() => slideHome(-1)} aria-label="Serviços anteriores"><ChevronLeft aria-hidden="true" /></button>
+                <button type="button" disabled={!homeNavigation.next} onClick={() => slideHome(1)} aria-label="Próximos serviços"><ChevronRight aria-hidden="true" /></button>
               </div>
             </div>
           </div>

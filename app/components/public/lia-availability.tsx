@@ -225,7 +225,13 @@ export function LiaAvailability({ openBooking }: { openBooking: (target?: Servic
                 <small>{date.split("-").reverse().join("/")} · {professionals.find((item) => item.professionalId === professionalId)?.professional}</small>
               </div>
               <div className={styles.slotGrid}>
-                {times.map((time) => <span className={styles.slotCard} key={time}>{time}</span>)}
+                {times.map((time) => (
+                  <button type="button" className={styles.slotCard} key={time}
+                    aria-label={`Abrir agendamento às ${time}`}
+                    onClick={() => openBooking({ serviceId, professionalId, date, time })}>
+                    {time}
+                  </button>
+                ))}
               </div>
               <p>A disponibilidade pode mudar até a confirmação.</p>
             </section>

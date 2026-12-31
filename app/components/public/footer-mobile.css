@@ -70,3 +70,9 @@
     padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+@media (min-width: 761px) {
+  .public-site > footer {
+    padding-bottom: calc(182px + env(safe-area-inset-bottom, 0px));
+  }
+}

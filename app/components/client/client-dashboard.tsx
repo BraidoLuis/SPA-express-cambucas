@@ -28,7 +28,7 @@ import { ProfessionalFilter } from "../shared/professional-filter";
 import { ServiceSearch } from "../shared/service-search";
 import { matchesServiceSearch } from "../../lib/service-search";
 import { useDashboardDrawer } from "../shared/use-dashboard-drawer";
-import { focusServiceCard, serviceCardId, type ServiceCardTarget } from "../../lib/service-card-target";
+import { focusServiceCard, serviceCardId, takeLiaBookingIntent, type ServiceCardTarget } from "../../lib/service-card-target";
 import {
   buildAppointmentWhatsAppUrl,
   buildBookingGapWhatsAppUrl,
@@ -75,12 +75,29 @@ function ServiceScheduling({
   const [availabilityReload, setAvailabilityReload] = useState(0);
   const availabilityVersion = useRef(0);
   const selectedDateRef = useRef(selectedDate);
+  const pendingLiaTime = useRef<string | undefined>(undefined);
+  const handledTarget = useRef<ServiceCardTarget | undefined>(undefined);
   const clientCarousel = useRef<HTMLDivElement>(null);
   const filters = ["Todos", ...Array.from(new Set(catalog.map((service) => service.category)))];
   const professionalOptions = useMemo(() => Array.from(new Map(catalog.filter((service) => service.professionalId).map((service) => [service.professionalId!, { id: service.professionalId!, name: service.professionalFullName || service.professional }])).values()).sort((a, b) => a.name.localeCompare(b.name)), [catalog]);
   const visibleServices = catalog.filter((service) => (catalogFilter === "Todos" || service.category === catalogFilter) && (professionalFilter === "all" || service.professionalId === professionalFilter) && matchesServiceSearch(service.name, catalogSearch));
   useEffect(() => {
-    if (requestedCard && catalog.length) focusServiceCard(requestedCard);
+    if (!requestedCard || !catalog.length) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled || handledTarget.current === requestedCard) return;
+      handledTarget.current = requestedCard;
+      const service = catalog.find((item) => item.id === requestedCard.serviceId && item.professionalId === requestedCard.professionalId);
+      if (service && requestedCard.date && requestedCard.time && isBookingDate(requestedCard.date) && requestedCard.date >= bookingToday()) {
+        pendingLiaTime.current = requestedCard.time;
+        selectedDateRef.current = requestedCard.date;
+        setSelectedDate(requestedCard.date);
+        setSelected(service);
+      } else {
+        focusServiceCard(requestedCard);
+      }
+    });
+    return () => { cancelled = true; };
   }, [requestedCard, catalog]);
   function resetClientCarousel() { clientCarousel.current?.scrollTo({ left: 0, behavior: "smooth" }); }
   const loadCatalog = useCallback(async () => {
@@ -138,6 +155,17 @@ function ServiceScheduling({
 
           setAvailableSlots(slots);
           setGapSuggestions(gaps);
+          if (pendingLiaTime.current) {
+            const slot = slots.find((item) => item.label === pendingLiaTime.current);
+            pendingLiaTime.current = undefined;
+            if (slot) {
+              setTime(slot.label);
+              setSelectedSlot(slot);
+            } else {
+              setBookingErrorType("availability");
+              setBookingError("O horário escolhido não está mais disponível. Selecione outro horário.");
+            }
+          }
         })
         .catch(() => {
           if (isCurrent()) {
@@ -162,6 +190,7 @@ function ServiceScheduling({
     availabilityReload,
   ]);
   function resetAvailability(loading: boolean) {
+    pendingLiaTime.current = undefined;
     // Invalida imediatamente, antes de o cleanup do efeito acompanhar a nova data.
     availabilityVersion.current += 1;
     setAvailableSlots([]);
@@ -303,12 +332,6 @@ function ServiceScheduling({
           appointmentId,
         })
       : null;
-
-  const slideClient = (direction: number) =>
-    clientCarousel.current?.scrollBy({
-      left: direction * clientCarousel.current.clientWidth * 0.82,
-      behavior: "smooth",
-    });
 
   if (confirmed && selected)
     return (
@@ -630,14 +653,21 @@ function ServiceScheduling({
         </p>
       </div>
       <div className="services-tools client-tools catalog-controls">
+        <div className="catalog-fields">
         <ServiceSearch
           value={catalogSearch}
           onChange={(value) => { setCatalogSearch(value); resetClientCarousel(); }}
         />
-        <div className="catalog-filters">
+        <ProfessionalFilter options={professionalOptions} value={professionalFilter} onChange={(value) => { setProfessionalFilter(value); resetClientCarousel(); }} />
+        </div>
+        <div className="catalog-category-field">
+          <span className="catalog-field-label">Categoria</span>
+          <div className="catalog-filters">
           {filters.map((f) => (
             <button
+              type="button"
               className={catalogFilter === f ? "active" : ""}
+              aria-pressed={catalogFilter === f}
               onClick={() => {
                 setCatalogFilter(f);
                 resetClientCarousel();
@@ -647,19 +677,6 @@ function ServiceScheduling({
               {f}
             </button>
           ))}
-        </div>
-        <div className="catalog-professional-controls">
-          <ProfessionalFilter options={professionalOptions} value={professionalFilter} onChange={(value) => { setProfessionalFilter(value); resetClientCarousel(); }} />
-          <div className="carousel-arrows">
-            <button
-              onClick={() => slideClient(-1)}
-              aria-label="Serviços anteriores"
-            >
-              <ChevronLeft aria-hidden="true" />
-            </button>
-            <button onClick={() => slideClient(1)} aria-label="Próximos serviços">
-              <ChevronRight aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>
@@ -736,6 +753,18 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
     : cancellationUnavailableMessage(rules);
   const [tab, setTab] = useState("Serviços");
   const [liaCard, setLiaCard] = useState<{ target: ServiceCardTarget; sequence: number } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const target = takeLiaBookingIntent();
+      if (target) {
+        setLiaCard({ target, sequence: 1 });
+        setTab("Serviços");
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
   const [appointments, setAppointments] = useState<ClientAppointment[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [appointmentsError, setAppointmentsError] = useState("");

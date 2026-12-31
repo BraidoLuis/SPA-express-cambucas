@@ -1,0 +1,154 @@
+.services-tools.catalog-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  margin: 0 0 24px;
+}
+
+.catalog-controls .catalog-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.catalog-controls .service-search,
+.catalog-controls .professional-filter {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+
+.catalog-controls .professional-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.catalog-controls .professional-filter label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.catalog-controls .professional-filter label > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.catalog-controls .professional-filter label > span,
+.catalog-field-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.catalog-controls .professional-filter select {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.catalog-controls .filter-reset {
+  min-height: 30px;
+  padding: 4px 8px;
+}
+
+.catalog-controls .catalog-category-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.catalog-controls .catalog-category-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.catalog-controls :is(.service-filter-buttons, .catalog-filters) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  overflow: visible;
+  padding: 0;
+}
+
+.catalog-controls :is(.service-filter-buttons, .catalog-filters) button {
+  min-height: 36px;
+  padding: 7px 14px;
+  white-space: normal;
+}
+
+.catalog-controls .carousel-arrows {
+  flex: none;
+  margin: 0;
+}
+
+.catalog-controls .carousel-arrows button {
+  width: 40px;
+  height: 40px;
+}
+
+.catalog-controls .carousel-arrows button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.service-catalog .client-service-grid.mobile-carousel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto;
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+.service-catalog .client-service-grid.mobile-carousel > article {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .service-catalog .client-service-grid.mobile-carousel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .catalog-controls .catalog-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .catalog-controls .catalog-category-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .catalog-controls .carousel-arrows { align-self: flex-end; }
+}
+
+@media (max-width: 520px) {
+  .service-catalog .client-service-grid.mobile-carousel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

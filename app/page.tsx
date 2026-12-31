@@ -7,6 +7,7 @@ import { LoginScreen } from "./components/auth/login-screen";
 import { ClientDashboard } from "./components/client/client-dashboard";
 import { ProfessionalDashboard } from "./components/professional/professional-dashboard";
 import { PublicSite } from "./components/public/public-site";
+import { saveLiaBookingIntent } from "./lib/service-card-target";
 import { PortalAuth, type View } from "./lib/services/portal-auth";
 
 export default function Home() {
@@ -142,6 +143,10 @@ export default function Home() {
   } else {
     content = (
       <PublicSite
+        openSlotBooking={(target) => {
+          saveLiaBookingIntent(target);
+          navigate("login-client");
+        }}
         goAdmin={() =>
           navigate("login-client")
         }
