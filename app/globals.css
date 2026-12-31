@@ -555,6 +555,22 @@ img {
   margin-left: 0;
 }
 
+.avatars span:has(img) {
+  overflow: hidden;
+  padding: 0;
+}
+
+.avatars span img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.public-header nav :is(a, button),
+.public-header .header-actions button.primary {
+  text-transform: uppercase;
+}
+
 .trust p {
   display: flex;
   flex-direction: column;
@@ -13978,6 +13994,53 @@ html.dark-theme,
   background: #f1dbea;
   color: var(--plum);
   font-weight: 800;
+}
+
+.hero-professional-identity > span {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-professional-identity > span img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  width: 188%;
+  left: -69%;
+  top: -31%;
+}
+
+.hero-professional-identity > span img[src$="dayanne.png"] {
+  width: 138%;
+  left: -20%;
+  top: -49%;
+}
+
+.about-visual .frame--professional img {
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.map-frame {
+  position: relative;
+}
+
+.map-provider-notice {
+  display: block;
+  padding: 5px 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+:is(.professional-filter select, .service-search input, .form-grid select):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+:is(.professional-filter select, .service-search input, .form-grid select):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .hero-professional-identity > p {

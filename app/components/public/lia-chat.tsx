@@ -33,6 +33,7 @@ function LiaAvatar({ size }: { size: number }) {
 
 export function LiaChat({ openBooking, openServices }: LiaChatProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const pointerStartedOutside = useRef(false);
   const conversation = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Exchange[]>([]);
@@ -104,6 +105,17 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
         className={styles.dialog}
         aria-labelledby="lia-chat-title"
         aria-describedby="lia-chat-description"
+        onPointerDown={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          pointerStartedOutside.current = event.target === event.currentTarget &&
+            (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
+        }}
+        onClick={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const outside = event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom;
+          if (pointerStartedOutside.current && event.target === event.currentTarget && outside) event.currentTarget.close();
+          pointerStartedOutside.current = false;
+        }}
       >
         <header className={styles.header}>
           <LiaAvatar size={48} />

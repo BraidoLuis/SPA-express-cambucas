@@ -244,7 +244,7 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <b>Google Maps:</b> exibição do mapa e da localização
-            após a pessoa decidir carregar o conteúdo externo.
+            na página do SPA.
           </li>
           <li>
             <b>WhatsApp:</b> somente quando a própria pessoa decide
@@ -392,17 +392,10 @@ export default function PrivacyPolicyPage() {
         </p>
 
         <p>
-          O conteúdo incorporado do Google Maps somente será
-          carregado depois que a pessoa selecionar a opção
-          “Carregar mapa”. Ao carregar esse conteúdo, o Google poderá
+          O mapa do Google é carregado automaticamente na página de
+          localização. Ao carregar esse conteúdo, o Google poderá
           processar endereço IP, informações do navegador e utilizar
           cookies ou tecnologias próprias.
-        </p>
-
-        <p>
-          A escolha de carregar o mapa não é armazenada
-          permanentemente pelo SPA Express Cambucás e poderá ser
-          solicitada novamente em um novo acesso.
         </p>
 
         <p>

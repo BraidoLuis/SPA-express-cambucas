@@ -361,11 +361,7 @@ export function PublicSite({
               {currentHero.professional ? (
                 <div className="hero-professional-identity">
                   <span>
-                    {currentHero.professionalName
-                      .split(" ")
-                      .slice(0, 2)
-                      .map((name) => name[0])
-                      .join("")}
+                    <img src={heroSlide === 1 ? "/eliane.png" : "/dayanne.png"} alt="" />
                   </span>
 
                   <p>
@@ -376,8 +372,8 @@ export function PublicSite({
               ) : (
                 <div className="trust">
                   <div className="avatars">
-                    <span>NA</span>
-                    <span>CR</span>
+                    <span><img src="/cliente-01.png" alt="" /></span>
+                    <span><img src="/cliente-02.png" alt="" /></span>
                     <span>+</span>
                   </div>
 
@@ -609,7 +605,7 @@ export function PublicSite({
               role: "com carinho, nossa equipe",
             },
             {
-              image: "/eliane-care.png",
+              image: "/eliane.png",
               eyebrow: "CONHEÇA A ELIANE",
               title: <>Cuidado profundo.<br /><em>Leveza para o corpo.</em></>,
               text: "Eliane é massagista e esteticista, especialista em transformar cada atendimento em uma pausa real na rotina.",
@@ -618,7 +614,7 @@ export function PublicSite({
               role: "massagista & esteticista",
             },
             {
-              image: "/nails-detail.png",
+              image: "/dayanne.png",
               eyebrow: "CONHEÇA A DAYANNE",
               title: <>Beleza nos detalhes.<br /><em>Unhas com personalidade.</em></>,
               text: "Dayanne é manicure e nail designer, apaixonada por acabamento impecável e por valorizar o estilo de cada cliente.",
@@ -629,7 +625,7 @@ export function PublicSite({
           ].map((slide, index) => (
             <div className={`about-slide ${aboutSlide === index ? "active" : ""}`} key={slide.eyebrow} aria-hidden={aboutSlide !== index}>
               <div className="about-visual">
-                <div className="frame"><img src={slide.image} alt={slide.name} /></div>
+                <div className={`frame ${index > 0 ? "frame--professional" : ""}`}><img src={slide.image} alt={slide.name} /></div>
                 {index === 0 && <div className="experience"><b>10+</b><span>anos cuidando<br />de você</span></div>}
               </div>
               <div className="about-copy">

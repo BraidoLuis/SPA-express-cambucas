@@ -199,7 +199,12 @@
 .launcher:focus-visible,
 .dialog :is(button, a, input, [tabindex]):focus-visible {
   outline: 2px solid var(--lia-gold);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+
+.dialog :is(button, a, input, [tabindex]):focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
 }
 
 .header .close:focus-visible {
@@ -328,4 +333,101 @@
 .availability button:disabled {
   cursor: default;
   opacity: 0.55;
+}
+
+.picker {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pickerLabel {
+  color: var(--lia-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.picker .pickerTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--lia-line);
+  border-radius: 10px;
+  background: var(--lia-paper);
+  font-size: 15px;
+  text-align: left;
+}
+
+.pickerTrigger svg,
+.pickerOptions svg {
+  flex: none;
+  color: var(--lia-gold);
+}
+
+.pickerTrigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.pickerPanel {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--lia-line);
+  border-radius: 12px;
+  background: var(--lia-paper);
+}
+
+.pickerPanel[hidden] {
+  display: none;
+}
+
+.pickerSearch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--lia-line);
+  border-radius: 8px;
+  color: var(--lia-gold);
+}
+
+.pickerSearch input {
+  min-height: 38px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+}
+
+.pickerOptions {
+  max-height: 190px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 5px;
+}
+
+.pickerOptions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.pickerOptions button:hover,
+.pickerOptions button[aria-pressed="true"] {
+  background: var(--lia-bubble);
+}
+
+.pickerOptions p {
+  padding: 8px;
 }

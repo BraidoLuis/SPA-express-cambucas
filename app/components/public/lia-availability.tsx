@@ -1,11 +1,73 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import styles from "./lia-chat.module.css";
 
 type Offer = { serviceId: string; service: string; professionalId: string; professional: string };
 type Catalog = { today: string; offers: Offer[] };
 const unavailable = "Não consegui consultar a agenda agora. Tente novamente ou abra o agendamento.";
+
+function normalize(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+function LiaPicker({ label, placeholder, value, options, disabled, onChange }: {
+  label: string;
+  placeholder: string;
+  value: string;
+  options: [string, string][];
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState("");
+  const selected = options.find(([key]) => key === value)?.[1];
+  const filtered = options.filter(([, name]) => normalize(name).includes(normalize(query.trim())));
+
+  useEffect(() => {
+    if (expanded) search.current?.focus();
+  }, [expanded]);
+
+  function close() {
+    setExpanded(false);
+    setQuery("");
+    trigger.current?.focus();
+  }
+
+  return (
+    <div className={styles.picker} onKeyDown={(event) => {
+      if (event.key === "Escape" && expanded) {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }
+    }}>
+      <span id={`${id}-label`} className={styles.pickerLabel}>{label}</span>
+      <button ref={trigger} type="button" className={styles.pickerTrigger} disabled={disabled}
+        aria-labelledby={`${id}-label ${id}-value`} aria-expanded={expanded} aria-controls={`${id}-options`}
+        onClick={() => expanded ? close() : setExpanded(true)}>
+        <span id={`${id}-value`}>{selected || placeholder}</span><ChevronDown size={17} aria-hidden="true" />
+      </button>
+      <div id={`${id}-options`} hidden={!expanded} className={styles.pickerPanel}>
+        <div className={styles.pickerSearch}>
+          <Search size={16} aria-hidden="true" />
+          <input ref={search} type="search" aria-label={`Buscar ${label.toLowerCase()}`} placeholder={`Buscar ${label.toLowerCase()}`} value={query} onChange={(event) => setQuery(event.target.value)} />
+        </div>
+        <div className={styles.pickerOptions} aria-label={`Opções de ${label.toLowerCase()}`}>
+          {filtered.length ? filtered.map(([key, name]) => (
+            <button key={key} type="button" aria-pressed={key === value} onClick={() => { onChange(key); close(); }}>
+              <span>{name}</span>{key === value && <Check size={16} aria-hidden="true" />}
+            </button>
+          )) : <p>Nenhum resultado encontrado.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function LiaAvailability({ openBooking }: { openBooking: () => void }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -65,27 +127,16 @@ export function LiaAvailability({ openBooking }: { openBooking: () => void }) {
         <form onSubmit={consult}>
           <fieldset disabled={pending}>
             <legend>Consultar horários livres</legend>
-            <label>
-              Serviço
-              <select required value={serviceId} onChange={(event) => {
-                setServiceId(event.target.value);
+            <LiaPicker label="Serviço" placeholder="Escolha um serviço" value={serviceId} options={services} onChange={(value) => {
+                setServiceId(value);
                 setProfessionalId("");
                 resetResults();
-              }}>
-                <option value="">Escolha um serviço</option>
-                {services.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-              </select>
-            </label>
-            <label>
-              Profissional
-              <select required disabled={!serviceId} value={professionalId} onChange={(event) => {
-                setProfessionalId(event.target.value);
+              }} />
+            <LiaPicker label="Profissional" placeholder="Escolha uma profissional" value={professionalId}
+              options={professionals.map((offer) => [offer.professionalId, offer.professional])} disabled={!serviceId} onChange={(value) => {
+                setProfessionalId(value);
                 resetResults();
-              }}>
-                <option value="">Escolha uma profissional</option>
-                {professionals.map((offer) => <option key={offer.professionalId} value={offer.professionalId}>{offer.professional}</option>)}
-              </select>
-            </label>
+              }} />
             <label>
               Data
               <input type="date" required min={catalog.today} value={date} onChange={(event) => {
