@@ -110,7 +110,7 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
             <button type="button" className={styles.collapseButton}
               aria-label="Recolher botão da Lia" title="Recolher Lia"
               onClick={() => { setCollapsed(true); requestAnimationFrame(() => launcher.current?.focus()); }}>
-              <X size={14} aria-hidden="true" />
+              <X size={19} strokeWidth={2.7} aria-hidden="true" />
             </button>
           </>
         )}

@@ -1,10 +1,26 @@
 /* The public navigation uses the SPA's display typeface. */
 .public-header nav :is(a, button),
 .public-header .header-actions button.primary {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-header), Arial, sans-serif;
   font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.045em;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+}
+
+.public-site > .spa-floating-actions .floating-booking-cta {
+  order: -1;
+}
+
+@media (min-width: 1024px) {
+  .public-site > .spa-floating-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .public-site > .spa-floating-actions .floating-booking-cta {
+    order: 0;
+  }
 }
 
 .quick-benefits {
@@ -131,4 +147,93 @@
     width: 31px;
     height: 31px;
   }
+}
+
+.quick-benefits > .quick-benefits-inner {
+  display: block;
+}
+
+.benefits-viewport {
+  overflow: hidden;
+}
+
+.benefits-track {
+  --benefit-step: 33.333333%;
+  display: flex;
+  width: 100%;
+  transition: transform 550ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+.benefits-track-jump {
+  transition: none;
+}
+
+.quick-benefits .benefits-track .spa-benefit {
+  display: flex;
+  flex: 0 0 var(--benefit-step);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 16px;
+  min-width: 0;
+  border: 0;
+  border-right: 1px solid #e5d5e1;
+  text-align: center;
+}
+
+.dark-theme .quick-benefits .benefits-track .spa-benefit {
+  border-right-color: #534052;
+}
+
+.quick-benefits .spa-benefit-copy {
+  align-items: center;
+}
+
+.quick-benefits .benefits-track .spa-benefit-icon {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+}
+
+.benefits-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.benefits-controls button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #d9c4d5;
+  border-radius: 50%;
+  background: transparent;
+  color: #76502f;
+  cursor: pointer;
+}
+
+.dark-theme .benefits-controls button {
+  color: #f1c88d;
+  border-color: #765568;
+}
+
+@media (max-width: 760px) {
+  .benefits-track { --benefit-step: 50%; }
+  .quick-benefits .benefits-track .spa-benefit { padding: 8px; }
+}
+
+@media (max-width: 480px) {
+  .benefits-track { --benefit-step: 100%; }
+  .quick-benefits .benefits-track .spa-benefit { border-right: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benefits-track { transition-duration: 1ms; }
 }

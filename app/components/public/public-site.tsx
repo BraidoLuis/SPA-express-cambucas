@@ -615,23 +615,23 @@ export function PublicSite({
               name: "Dayanne Braido",
               role: "manicure & nail designer",
             },
-          ].map((slide, index) => (
-            <div className={`about-slide ${aboutSlide === index ? "active" : ""}`} key={slide.eyebrow} aria-hidden={aboutSlide !== index}>
+          ].map((slide, index) => aboutSlide === index && (
+            <div className="about-slide active" key={slide.eyebrow}>
               <div className="about-visual">
                 <div className={`frame ${index > 0 ? "frame--professional" : ""}`}><img src={slide.image} alt={slide.name} /></div>
-                {index === 0 && <div className="experience"><b>10+</b><span>anos cuidando<br />de você</span></div>}
+                {index === 0 && <div className="about-experience-seal"><strong>10+</strong><span>anos cuidando<br />de você</span></div>}
               </div>
               <div className="about-copy">
                 <span className="eyebrow">{slide.eyebrow}</span>
                 <h2>{slide.title}</h2>
-                <p>{slide.text}</p><p>{slide.detail}</p>
+                <p>{slide.text} {slide.detail}</p>
                 <div className="signature">{slide.name}<small>{slide.role}</small></div>
               </div>
             </div>
           ))}
           <div className="about-controls" aria-label="Navegação sobre a equipe">
             <button className="icon-button" onClick={() => setAboutSlide((aboutSlide + 2) % 3)} aria-label="Anterior" title="Anterior"><ChevronLeft aria-hidden="true" /></button>
-            <div>{[0,1,2].map((i) => <button key={i} className={aboutSlide === i ? "active" : ""} onClick={() => setAboutSlide(i)} aria-label={`Ir para item ${i + 1}`} />)}</div>
+            <div>{[0,1,2].map((i) => <button key={i} className={aboutSlide === i ? "active" : ""} aria-current={aboutSlide === i ? "true" : undefined} onClick={() => setAboutSlide(i)} aria-label={`Ir para item ${i + 1}`} />)}</div>
             <button className="icon-button" onClick={() => setAboutSlide((aboutSlide + 1) % 3)} aria-label="Próximo" title="Próximo"><ChevronRight aria-hidden="true" /></button>
           </div>
         </section>
@@ -655,6 +655,7 @@ export function PublicSite({
       </main>
 
       <div className="spa-floating-actions">
+        <LiaChat openBooking={openCardFromLia} />
         <button
           type="button"
           className="floating-booking-cta"
@@ -668,7 +669,6 @@ export function PublicSite({
           </div>
           <strong>→</strong>
         </button>
-        <LiaChat openBooking={openCardFromLia} />
       </div>
 
       <section className="location-section" id="localizacao">

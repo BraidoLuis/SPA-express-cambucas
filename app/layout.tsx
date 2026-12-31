@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { THEME_PREFERENCE_KEY } from "./lib/theme";
 import "./globals.css";
 import "./components/public/spa-benefits.css";
+import "./components/public/about-carousel.css";
 
 const siteUrl = "https://www.spaexpresscambucas.com.br";
 
@@ -78,6 +79,14 @@ const sans = localFont({
   weight: "400 700",
   style: "normal",
   adjustFontFallback: "Arial",
+  display: "swap",
+});
+
+const headerFont = localFont({
+  src: "./fonts/manrope/Manrope-Variable.ttf",
+  variable: "--font-header",
+  weight: "200 800",
+  style: "normal",
   display: "swap",
 });
 
@@ -163,7 +172,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${display.variable} ${sans.variable}`}>
+      <body className={`${display.variable} ${sans.variable} ${headerFont.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

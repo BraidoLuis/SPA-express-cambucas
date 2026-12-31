@@ -18,7 +18,7 @@
   align-items: center;
   gap: 9px;
   min-height: 52px;
-  padding: 2px 27px 2px 2px;
+  padding: 2px 42px 2px 2px;
   border: 1px solid #fff3df85;
   border-radius: 999px;
   background: var(--lia-plum);
@@ -35,23 +35,27 @@
 
 .collapseButton {
   position: absolute;
-  top: 2px;
-  right: 3px;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border: 0;
+  border: 1px solid #f3d7ab;
   border-radius: 50%;
-  background: transparent;
-  color: #fff8ed;
+  background: #f3d7ab;
+  color: #51253c;
+  box-shadow: 0 2px 7px #27132255;
   cursor: pointer;
 }
 
 .collapseButton:hover,
 .collapseButton:focus-visible {
-  background: #ffffff25;
+  background: #fff0ce;
+  outline: 2px solid #f3d7ab;
+  outline-offset: 2px;
 }
 
 .collapsedLauncher {
