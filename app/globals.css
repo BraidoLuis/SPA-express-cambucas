@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --plum: #d7bc6f;
-  --plum2: #f6c344;
+  color-scheme: light;
+  --plum: #73521e;
+  --plum2: #805514;
   --lavender: #c994d5;
   --lilac: #f5e9f5;
   --blush: #fbf5f2;
@@ -543,7 +544,7 @@ img {
   display: grid;
   place-items: center;
   background: #c890a5;
-  color: white;
+  color: #241523;
   font-size: 12px;
   font-weight: 700;
   border: 2px solid #fff;
@@ -1515,7 +1516,7 @@ footer {
   display: grid;
   place-items: center;
   background: #d7a2c2;
-  color: white;
+  color: #241523;
   font-size: 12px;
   font-weight: 700;
 }
@@ -1807,7 +1808,8 @@ footer {
   display: grid;
   place-items: center;
   font-weight: 700;
-  color: white;
+  background: #ebd9e6;
+  color: #241523;
 }
 
 .pro-avatar.eliane {
@@ -3560,7 +3562,7 @@ button:disabled { cursor: not-allowed; opacity: .56; }
   display: grid;
   place-items: center;
   background: #d5a3cc;
-  color: white;
+  color: #241523;
   font-size: 12px;
 }
 
@@ -8706,7 +8708,7 @@ html {
     place-items: center;
     border-radius: 50%;
     background: #d5a3cc;
-    color: #fff;
+    color: #241523;
     font-weight: 800;
   }
 
@@ -9487,6 +9489,8 @@ html {
 
 /* Revisão completa de contraste do tema escuro */
 .dark-theme {
+  --plum: #d7bc6f;
+  --plum2: #f6c344;
   --dark-bg: #120f12;
   --dark-surface: #211a20;
   --dark-surface-2: #2b222a;
@@ -9498,6 +9502,7 @@ html {
   --dark-gold: #e7c98d;
 }
 
+html.dark-theme,
 .dark-theme body,
 .dark-theme .public-site,
 .dark-theme .admin-main,
@@ -16055,24 +16060,23 @@ html {
   outline-offset: 3px;
 }
 
-html.dark .cookie-banner,
-html[data-theme="dark"] .cookie-banner,
-body.dark .cookie-banner {
+.dark-theme .cookie-banner {
   color: #f7eee5;
   background: rgba(35, 31, 28, 0.97);
   border-color: rgba(215, 180, 137, 0.2);
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.42);
 }
 
-html.dark .cookie-banner-content p,
-html[data-theme="dark"] .cookie-banner-content p,
-body.dark .cookie-banner-content p {
+.dark-theme .cookie-banner-content p {
   color: #cfc3b7;
 }
 
-html.dark .cookie-banner-content a,
-html[data-theme="dark"] .cookie-banner-content a,
-body.dark .cookie-banner-content a {
+.dark-theme .cookie-banner-icon {
+  color: #dfbd94;
+  background: rgb(223 189 148 / 14%);
+}
+
+.dark-theme .cookie-banner-content a {
   color: #dfbd94;
 }
 
@@ -16090,12 +16094,25 @@ body.dark .cookie-banner-content a {
 
 @media (max-width: 640px) {
   .cookie-banner {
-    bottom: max(12px, env(safe-area-inset-bottom));
+    position: relative;
+    inset: auto;
+    z-index: auto;
     width: calc(100% - 24px);
+    margin: 12px auto;
+    transform: none;
+    animation: none;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
     padding: 16px;
     border-radius: 18px;
+  }
+
+  body:has(.public-header) > .cookie-banner {
+    margin-top: 88px;
+  }
+
+  body:has(.login-theme-control) > .cookie-banner {
+    margin-top: 72px;
   }
 
   .cookie-banner-icon {
@@ -16234,15 +16251,11 @@ body.dark .cookie-banner-content a {
   color: #4f3923;
 }
 
-html.dark .oauth-legal,
-html[data-theme="dark"] .oauth-legal,
-body.dark .oauth-legal {
+.dark-theme .oauth-legal {
   color: #c5bbb1;
 }
 
-html.dark .oauth-legal a,
-html[data-theme="dark"] .oauth-legal a,
-body.dark .oauth-legal a {
+.dark-theme .oauth-legal a {
   color: #dfbd94;
 }
 
@@ -16288,9 +16301,7 @@ body.dark .oauth-legal a {
   opacity: 0.55;
 }
 
-html.dark .client-cancellation-notice,
-html[data-theme="dark"] .client-cancellation-notice,
-body.dark .client-cancellation-notice {
+.dark-theme .client-cancellation-notice {
   color: #e0ad87;
 }
 
@@ -16366,4 +16377,42 @@ body.dark .client-cancellation-notice {
   .service-schedule-detail .availability h2 {
     font-size: 30px;
   }
+}
+
+/* Theme colors for selected controls and gold accents. */
+.dark-theme .settings-nav button.active,
+.dark-theme .client-mobile-drawer > button.active {
+  background: var(--dark-surface-3);
+  color: var(--dark-text);
+}
+
+.dark-theme .experience,
+.dark-theme .client-service-image > span {
+  background: var(--dark-surface-3);
+  color: var(--dark-gold);
+}
+
+.dark-theme .experience b,
+.dark-theme .cta .eyebrow,
+.dark-theme .cta h2 em {
+  color: var(--dark-gold);
+}
+
+.dark-theme .cta {
+  background: radial-gradient(circle at center, #4b3545, var(--dark-bg));
+}
+
+.dark-theme .cta .primary.light {
+  background: #fffaf2;
+  color: #73521e;
+}
+
+.dark-theme .appointments-feedback button,
+.dark-theme .appointments-inline-empty button,
+.dark-theme .admin-calendar-day.today > header > span {
+  color: var(--dark-bg);
+}
+
+.dark-theme .client-drawer-logout {
+  color: #ffc8d1 !important;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CookieBanner } from "./components/shared/cookie-banner";
 import localFont from "next/font/local";
+import { THEME_PREFERENCE_KEY } from "./lib/theme";
 import "./globals.css";
 
 const siteUrl = "https://www.spaexpresscambucas.com.br";
@@ -149,7 +150,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+              if (localStorage.getItem(${JSON.stringify(THEME_PREFERENCE_KEY)}) === "dark") {
+                document.documentElement.classList.add("dark-theme");
+              }
+            } catch {}`,
+          }}
+        />
+      </head>
       <body className={`${display.variable} ${sans.variable}`}>
         <script
           type="application/ld+json"
@@ -158,8 +170,8 @@ export default function RootLayout({
           }}
         />
 
-        {children}
         <CookieBanner />
+        {children}
       </body>
     </html>
   );

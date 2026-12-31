@@ -12,7 +12,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-function readPreference(key: string, fallback: string) {
+export function readBrowserPreference(key: string, fallback: string) {
   if (memory.has(key)) return memory.get(key)!;
   try {
     return window.localStorage.getItem(key) ?? fallback;
@@ -24,7 +24,7 @@ function readPreference(key: string, fallback: string) {
 export function useBrowserPreference(key: string, fallback: string, serverValue: string) {
   return useSyncExternalStore(
     subscribe,
-    () => readPreference(key, fallback),
+    () => readBrowserPreference(key, fallback),
     () => serverValue,
   );
 }

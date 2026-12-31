@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, } from "react";
 import Image from "next/image";
-import { useBrowserPreference, writeBrowserPreference } from "./browser-preferences";
+import { readBrowserPreference, useBrowserPreference, writeBrowserPreference } from "./browser-preferences";
+import { THEME_PREFERENCE_KEY } from "../../lib/theme";
 import { Bell, Check, DollarSign, Moon, Sun, X } from "lucide-react";
 import {
   getMyInAppNotifications,
@@ -29,12 +30,13 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 }
 
 export function ThemeToggle() {
-  const dark = useBrowserPreference("spa-theme", "light", "light") === "dark";
+  const dark = useBrowserPreference(THEME_PREFERENCE_KEY, "light", "light") === "dark";
   useEffect(() => {
-    document.documentElement.classList.toggle("dark-theme", dark);
+    const savedTheme = readBrowserPreference(THEME_PREFERENCE_KEY, "light");
+    document.documentElement.classList.toggle("dark-theme", savedTheme === "dark");
   }, [dark]);
   function toggle() {
-    writeBrowserPreference("spa-theme", dark ? "light" : "dark");
+    writeBrowserPreference(THEME_PREFERENCE_KEY, dark ? "light" : "dark");
   }
   return (
     <button
