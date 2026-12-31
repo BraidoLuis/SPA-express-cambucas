@@ -5,6 +5,9 @@ import { THEME_PREFERENCE_KEY } from "./lib/theme";
 import "./globals.css";
 import "./components/public/spa-benefits.css";
 import "./components/public/about-carousel.css";
+import "./components/public/service-cards.css";
+import "./components/public/location-map.css";
+import "./components/public/footer-mobile.css";
 
 const siteUrl = "https://www.spaexpresscambucas.com.br";
 

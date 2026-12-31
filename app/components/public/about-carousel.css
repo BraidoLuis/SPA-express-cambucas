@@ -84,6 +84,14 @@
   transform: none;
 }
 
+.about-carousel .frame--studio img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .about-carousel .frame--professional {
   background: radial-gradient(ellipse at 50% 85%, #fff4df 0%, #eddaeb 55%, #d5b9d3 100%) !important;
 }

@@ -1,0 +1,39 @@
+.public-site > .location-section {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  width: 100%;
+}
+
+.public-site > .location-section > .map-frame {
+  min-width: 0;
+  width: 100%;
+  align-self: stretch;
+}
+
+.public-site > .location-section > .map-frame iframe {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 480px;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .public-site > .location-section {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .public-site > .location-section > .map-frame {
+    min-height: 0;
+    padding: 0 20px 20px;
+    box-sizing: border-box;
+  }
+
+  .public-site > .location-section > .map-frame iframe {
+    height: clamp(260px, 75vw, 380px);
+    min-height: 0;
+    border-radius: 16px;
+  }
+}

@@ -1,0 +1,18 @@
+/* Match the public cards to the scheduling catalog. */
+.services-section .service-card {
+  border-radius: 18px;
+  border-color: var(--line);
+  box-shadow: 0 8px 25px #4b1d4509;
+}
+
+.services-section .service-card .client-service-body > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.services-section .service-card .client-service-body > button svg {
+  width: 15px;
+  height: 15px;
+}

@@ -5,6 +5,7 @@ import { getClientCatalog } from "../../lib/services/catalog-service";
 import { Logo, ThemeToggle } from "../shared/spa-ui";
 import { SpaBenefits } from "./spa-benefits";
 import { ServiceCoverImage } from "../shared/service-cover-image";
+import { ServiceProviderAvatar } from "../shared/service-provider-avatar";
 import { SocialIcon } from "../shared/social-icon";
 import { GoogleMapEmbed } from "./google-map-embed";
 import { LiaChat } from "./lia-chat";
@@ -71,6 +72,25 @@ function formatBusinessHours(
   }
 
   return openDays.map((day) => `${day.label}: ${day.hours}`);
+}
+
+function compactBusinessHours(hours: string[]) {
+  const days = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+  const entries = hours.map((label) => {
+    const [day, time] = label.split(": ");
+    return { day, time, index: days.indexOf(day) };
+  }).sort((a, b) => a.index - b.index);
+  const groups: { first: string; last: string; time: string; end: number }[] = [];
+  for (const entry of entries) {
+    const previous = groups[groups.length - 1];
+    if (entry.index >= 0 && entry.time && previous && previous.end + 1 === entry.index && previous.time === entry.time) {
+      previous.last = entry.day;
+      previous.end = entry.index;
+    } else {
+      groups.push({ first: entry.day, last: entry.day, time: entry.time, end: entry.index });
+    }
+  }
+  return groups.map(({ first, last, time }) => time ? `${first === last ? first : `${first}–${last}`}: ${time}` : first);
 }
 
 export function PublicSite({
@@ -619,18 +639,22 @@ export function PublicSite({
           <div className="service-grid mobile-carousel" ref={homeCarousel}>
             {visibleServices.map((s, index) => (
               <article id={s.id && s.professionalId ? serviceCardId({ serviceId: s.id, professionalId: s.professionalId }) : undefined} tabIndex={-1} className="service-card motion-card" style={{ "--stagger-index": index } as React.CSSProperties} key={`${s.id || s.name}-${s.professionalId || "fallback"}`}>
-                <div className="service-image">
+                <div className="client-service-image">
                   <ServiceCoverImage src={s.image} alt={s.name} />
                   <span>{s.category}</span>
                 </div>
-                <div className="service-body">
+                <div className="client-service-body">
                   <h3>{s.name}</h3>
                   <p>
                     {s.description || "Um protocolo completo para cuidar de você com conforto e resultados."}
                   </p>
-                  <div>
+                  <div className="service-provider">
+                    <ServiceProviderAvatar name={s.professional} />
+                    <div><small>COM</small><b>{s.professional}</b></div>
+                  </div>
+                  <div className="service-price">
                     <span>◷ {s.duration} min</span>
-                    <b>R$ {s.price}</b>
+                    <b>R$ {s.price.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
                   </div>
                   <button onClick={() => openBooking(s.name)}>
                     Agendar este serviço <ArrowRight aria-hidden="true" />
@@ -655,7 +679,7 @@ export function PublicSite({
               role: "com carinho, nossa equipe",
             },
             {
-              image: "/eliane.png",
+              image: "/eliane-studio.webp",
               eyebrow: "CONHEÇA A ELIANE",
               title: <>Cuidado profundo.<br /><em>Leveza para o corpo.</em></>,
               text: "Eliane é massagista e esteticista, especialista em transformar cada atendimento em uma pausa real na rotina.",
@@ -664,7 +688,7 @@ export function PublicSite({
               role: "massagista & esteticista",
             },
             {
-              image: "/dayanne.png",
+              image: "/dayanne-studio.webp",
               eyebrow: "CONHEÇA A DAYANNE",
               title: <>Beleza nos detalhes.<br /><em>Unhas com personalidade.</em></>,
               text: "Dayanne é manicure e nail designer, apaixonada por acabamento impecável e por valorizar o estilo de cada cliente.",
@@ -675,7 +699,7 @@ export function PublicSite({
           ].map((slide, index) => aboutSlide === index && (
             <div className="about-slide active" key={slide.eyebrow}>
               <div className="about-visual">
-                <div className={`frame ${index > 0 ? "frame--professional" : ""}`}><img src={slide.image} alt={slide.name} /></div>
+                <div className={`frame ${index > 0 ? "frame--studio" : ""}`}><img src={slide.image} alt={slide.name} /></div>
                 {index === 0 && <div className="about-experience-seal"><strong>10+</strong><span>anos cuidando<br />de você</span></div>}
               </div>
               <div className="about-copy">
@@ -842,10 +866,13 @@ export function PublicSite({
             <div className="footer-contact-item footer-business-hours">
               <Clock3 aria-hidden="true" />
 
-              <div style={{ fontSize: "12px", color: "#b9aeb7" }}>
+              <div className="footer-hours-full" style={{ fontSize: "12px", color: "#b9aeb7" }}>
                 {formattedBusinessHours.map((hours) => (
                   <span key={hours}>{hours}</span>
                 ))}
+              </div>
+              <div className="footer-hours-compact">
+                {compactBusinessHours(formattedBusinessHours).map((hours) => <span key={hours}>{hours}</span>)}
               </div>
             </div>
           </div>

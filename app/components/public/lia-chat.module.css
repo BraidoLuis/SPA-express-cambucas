@@ -18,7 +18,7 @@
   align-items: center;
   gap: 9px;
   min-height: 52px;
-  padding: 2px 30px 2px 2px;
+  padding: 2px 15px 2px 2px;
   border: 1px solid #fff3df85;
   border-radius: 999px;
   background: var(--lia-plum);
@@ -35,8 +35,8 @@
 
 .collapseButton {
   position: absolute;
-  top: 3px;
-  right: 5px;
+  top: -8px;
+  right: -5px;
   display: grid;
   place-items: center;
   width: 22px;
