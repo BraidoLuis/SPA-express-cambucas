@@ -16206,25 +16206,18 @@ html.dark-theme,
 
 @media (max-width: 640px) {
   .cookie-banner {
-    position: relative;
-    inset: auto;
-    z-index: auto;
+    position: fixed;
+    left: 50%;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 999999;
     width: calc(100% - 24px);
-    margin: 12px auto;
-    transform: none;
+    margin: 0;
+    transform: translateX(-50%);
     animation: none;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
     padding: 16px;
     border-radius: 18px;
-  }
-
-  body:has(.public-header) > .cookie-banner {
-    margin-top: 88px;
-  }
-
-  body:has(.login-theme-control) > .cookie-banner {
-    margin-top: 72px;
   }
 
   .cookie-banner-icon {
