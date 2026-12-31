@@ -71,7 +71,8 @@
 
 .header h2 {
   margin: 0;
-  font: 600 25px/1.15 var(--font-display), Georgia, serif;
+  font: 650 23px/1.2 var(--font-sans), sans-serif;
+  letter-spacing: -0.035em;
   color: inherit;
 }
 
@@ -430,4 +431,110 @@
 
 .pickerOptions p {
   padding: 8px;
+}
+
+.availability .pickerSearch input,
+.dialog .pickerSearch input:focus,
+.dialog .pickerSearch input:focus-visible {
+  min-width: 0;
+  border: 0 !important;
+  outline: none;
+  box-shadow: none;
+  background: transparent !important;
+}
+
+.pickerSearch:focus-within {
+  color: var(--lia-ink);
+}
+
+.dialog,
+.conversation,
+.pickerOptions {
+  scrollbar-width: thin;
+  scrollbar-color: var(--lia-line) transparent;
+}
+
+.dialog::-webkit-scrollbar,
+.conversation::-webkit-scrollbar,
+.pickerOptions::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dialog::-webkit-scrollbar-track,
+.conversation::-webkit-scrollbar-track,
+.pickerOptions::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dialog::-webkit-scrollbar-thumb,
+.conversation::-webkit-scrollbar-thumb,
+.pickerOptions::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--lia-line);
+}
+
+.calendar {
+  padding: 9px;
+  border: 1px solid var(--lia-line);
+  border-radius: 12px;
+  background: var(--lia-paper);
+}
+
+.calendar[hidden] {
+  display: none;
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--lia-ink);
+}
+
+.calendarHeader strong {
+  font-size: 14px;
+}
+
+.calendarHeader button,
+.calendarGrid button {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 3px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--lia-ink);
+  font-size: 14px;
+}
+
+.calendarHeader button {
+  width: 36px;
+  color: var(--lia-gold);
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.calendarGrid > span {
+  align-self: center;
+  color: var(--lia-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.calendarGrid button:hover:not(:disabled),
+.calendarHeader button:hover:not(:disabled) {
+  background: var(--lia-bubble);
+}
+
+.calendarGrid button[aria-pressed="true"] {
+  background: var(--lia-plum);
+  color: #fff8ed;
 }

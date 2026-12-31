@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail, Phone } from "lucide-react";
+import { ArrowLeft, Phone } from "lucide-react";
+import { SocialIcon } from "../shared/social-icon";
 import { Logo, ThemeToggle } from "../shared/spa-ui";
 import {
   getPublicSpaSettings,
@@ -100,7 +101,7 @@ export function LegalPageShell({
             <div className="legal-contact-details">
               {business?.email && (
                 <a href={emailHref}>
-                  <Mail aria-hidden="true" />
+                  <SocialIcon name="email" />
 
                   <span>
                     <small>E-mail</small>

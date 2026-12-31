@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="ig" x1="0" y1="48" x2="38" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffac00"/><stop offset=".42" stop-color="#ff493f"/><stop offset=".75" stop-color="#e92f77"/><stop offset="1" stop-color="#aa35aa"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="40" height="40" rx="12" stroke="url(#ig)" stroke-width="3.8"/>
+  <circle cx="24" cy="24" r="9.5" stroke="url(#ig)" stroke-width="3.8"/>
+  <circle cx="35.2" cy="12.9" r="2.5" fill="#d83788"/>
+</svg>

@@ -4,19 +4,17 @@ import { services as fallbackServices, type Service } from "../../lib/spa-data";
 import { getClientCatalog } from "../../lib/services/catalog-service";
 import { Icon, Logo, ThemeToggle } from "../shared/spa-ui";
 import { ServiceCoverImage } from "../shared/service-cover-image";
+import { SocialIcon } from "../shared/social-icon";
 import { GoogleMapEmbed } from "./google-map-embed";
 import { LiaChat } from "./lia-chat";
 import {
   ArrowRight,
   BriefcaseBusiness,
-  Camera,
   ChevronLeft,
   ChevronRight,
   Clock3,
-  Mail,
   MapPin,
   Menu,
-  MessageCircle,
   Phone,
 } from "lucide-react";
 import {
@@ -330,7 +328,7 @@ export function PublicSite({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <MessageCircle aria-hidden="true" />
+                      <SocialIcon name="whatsapp" />
                       Conversar no WhatsApp
                     </a>
                   ) : (
@@ -340,7 +338,7 @@ export function PublicSite({
                       disabled
                       title="WhatsApp ainda não cadastrado"
                     >
-                      <MessageCircle aria-hidden="true" />
+                      <SocialIcon name="whatsapp" />
                       WhatsApp indisponível
                     </button>
                   )
@@ -430,7 +428,7 @@ export function PublicSite({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <MessageCircle aria-hidden="true" />
+                  <SocialIcon name="whatsapp" />
 
                   <div>
                     <small>FALE DIRETAMENTE</small>
@@ -727,7 +725,7 @@ export function PublicSite({
                   aria-label="Instagram do SPA Express Cambucás"
                   title="Instagram"
                 >
-                  <Camera aria-hidden="true" />
+                  <SocialIcon name="instagram" />
                 </a>
               )}
 
@@ -739,7 +737,7 @@ export function PublicSite({
                   aria-label="WhatsApp do SPA Express Cambucás"
                   title="WhatsApp"
                 >
-                  <MessageCircle aria-hidden="true" />
+                  <SocialIcon name="whatsapp" />
                 </a>
               )}
 
@@ -749,7 +747,7 @@ export function PublicSite({
                   aria-label="Enviar e-mail para o SPA Express Cambucás"
                   title="E-mail"
                 >
-                  <Mail aria-hidden="true" />
+                  <SocialIcon name="email" />
                 </a>
               )}
             </div>
@@ -784,7 +782,7 @@ export function PublicSite({
 
             {business?.email && (
               <a className="footer-contact-item" href={emailHref}>
-                <Mail aria-hidden="true" />
+                <SocialIcon name="email" />
                 <span>{business.email}</span>
               </a>
             )}
