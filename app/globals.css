@@ -14314,6 +14314,18 @@ html.dark-theme,
   }
 }
 
+/* Retratos dos banners mantêm o enquadramento inteiro em todas as telas. */
+.hero-carousel .hero-visual > img {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 16px 12px 0;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
 
 /* =========================================================
    PÁGINAS JURÍDICAS

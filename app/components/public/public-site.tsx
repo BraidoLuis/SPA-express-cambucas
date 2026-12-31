@@ -210,7 +210,7 @@ export function PublicSite({
       ),
       description:
         "Tratamentos pensados para renovar sua autoestima e devolver leveza à sua rotina, em um espaço acolhedor e feito para você.",
-      image: "/team-access-removebg-preview.png",
+      image: "/hero-equipe-v2.webp",
       imageAlt:
         "Eliane e Dayanne, profissionais do Spa Express Cambucás",
       professional: false,
@@ -227,7 +227,7 @@ export function PublicSite({
       ),
       description:
         "Massagens, cuidados faciais e corporais realizados com técnica, atenção e protocolos pensados para cada cliente.",
-      image: "/eliane-ajuste.png",
+      image: "/hero-eliane-v2.webp",
       imageAlt: "Atendimento realizado por Eliane Cristina",
       professional: true,
       professionalName:
@@ -245,7 +245,7 @@ export function PublicSite({
       ),
       description:
         "Do cuidado clássico às técnicas em gel, cada atendimento valoriza seu estilo com precisão, criatividade e carinho.",
-      image: "/dayanne-ajuste.png",
+      image: "/hero-dayanne-v2.webp",
       imageAlt: "Trabalho de manicure realizado por Dayanne Braido",
       professional: true,
       professionalName:
@@ -440,6 +440,7 @@ export function PublicSite({
               <img
                 src={currentHero.image}
                 alt={currentHero.imageAlt}
+                fetchPriority={heroSlide === 0 ? "high" : "auto"}
               />
 
               {currentHero.professional ? (
