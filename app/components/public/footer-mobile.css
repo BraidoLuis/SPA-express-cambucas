@@ -116,8 +116,14 @@
   }
 }
 
-@media (min-width: 761px) {
+@media (min-width: 761px) and (max-width: 1023px) {
   :is(.public-site, .client-portal) > footer {
-    padding-bottom: calc(182px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (min-width: 1024px) {
+  :is(.public-site, .client-portal) > footer {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
 }
