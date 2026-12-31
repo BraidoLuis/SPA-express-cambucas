@@ -332,7 +332,7 @@ export function PublicSite({
     ? `mailto:${business.email}`
     : "";
 
-  const linkedinUrl = "https://www.linkedin.com/in/luís-felipe-dos-santos-braido-857a28352";
+  const creatorWebsiteUrl = "https://luis-braido-profissional.vercel.app/";
   const formattedBusinessHours = formatBusinessHours(
     publicSettings?.businessHours,
   );
@@ -885,7 +885,7 @@ export function PublicSite({
           </span>
 
           <a
-            href={linkedinUrl}
+            href={creatorWebsiteUrl}
             target="_blank"
             rel="noreferrer"
             className="footer-creator"
