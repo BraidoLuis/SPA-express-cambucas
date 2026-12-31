@@ -84,6 +84,30 @@ export function matchLiaOffers(question: string, offers: LiaOffer[]) {
   return new Set(partial.map((offer) => normalizeLia(offer.service))).size === 1 ? partial : [];
 }
 
+export function findLiaProfessionals(question: string, offers: LiaOffer[]) {
+  const query = words(question);
+  return [...new Set(offers.map((offer) => offer.professional))].filter((name) => {
+    const first = words(name)[0];
+    return first && first.length >= 4 && query.includes(first);
+  });
+}
+
+// A consulta abreviada pode apontar para vários serviços distintos.
+// Retorne todos para que a resposta peça uma escolha quando houver ambiguidade.
+export function findLiaServiceOptions(question: string, offers: LiaOffer[]) {
+  const exact = matchLiaOffers(question, offers);
+  if (exact.length) return exact;
+  const query = words(question);
+  const generic = new Set(["servico", "servicos", "horario", "horarios", "agenda", "precos", "valores", "profissional", "tratamento"]);
+  const scored = offers.map((offer) => ({
+    offer,
+    score: words(offer.service).filter((word) => word.length >= 5 && !generic.has(word) &&
+      query.some((term) => closeWord(word, term))).length,
+  }));
+  const best = Math.max(0, ...scored.map((item) => item.score));
+  return best ? scored.filter((item) => item.score === best).map((item) => item.offer) : [];
+}
+
 export function classifyLia(question: string, offers: LiaOffer[] = []): LiaIntent {
   const q = normalizeLia(question);
   if (!q) return "unknown";
@@ -92,12 +116,14 @@ export function classifyLia(question: string, offers: LiaOffer[] = []): LiaInten
   if (/\b(onde fica|localizacao de|endereco de) (paris|londres|lisboa|tokyo|a torre eiffel|o aeroporto)\b/.test(q)) return "unknown";
   if (/\b(preco|valor|quanto custa)\b.*\b(carro|apartamento|dolar|passagem aerea|bitcoin)\b/.test(q)) return "unknown";
   if (/\b(nao gostei|fiquei insatisfeit[ao]|estou insatisfeit[ao]|quero reclamar|fazer uma reclamacao|tive um problema no atendimento|mau atendimento|fui mal atendid[ao])\b/.test(q)) return "complaint";
+  if (findLiaProfessionals(q, offers).length && /\b(servicos?|atende|atendem|faz|fazem|oferece|oferecem|especialidade|trabalha)\b/.test(q) &&
+      !/\b(quanto custa|preco|valor|duracao|quanto tempo|agend\w*|horarios?|disponive\w*|vaga\w*)\b/.test(q)) return "professionals";
   for (const [intent, pattern] of rules) if (pattern.test(q)) return intent;
   for (const [intent, pattern] of massiveLiaPatterns) {
     if (intent !== "services" && pattern.test(q)) return intent;
   }
   if (/\b(obrigad\w*|valeu|agrade\w*|ajudou bastante)\b/.test(q)) return "thanks";
-  if (matchLiaOffers(q, offers).length) return "service";
+  if (findLiaServiceOptions(q, offers).length) return "service";
   for (const [intent, pattern] of massiveLiaPatterns) {
     if (intent === "services" && pattern.test(q)) return intent;
   }
@@ -129,6 +155,9 @@ export function replyLia(question: string, knowledge?: LiaKnowledge): LiaReply {
     complaint: { answer: "Sinto muito pela sua experiência. Para que a equipe possa entender e ajudar, use os canais de contato do SPA. Evite enviar dados sensíveis aqui.", source: contact },
     unknown: { answer: "Ainda não tenho informação suficiente para responder com segurança. Posso ajudar com serviços, preços, localização e horários. Para outras dúvidas, fale com a equipe.", source: contact },
   };
+  if (!knowledge && ["services", "service", "professionals"].includes(intent)) {
+    return { intent, answer: "Não consegui consultar o catálogo agora. Tente novamente ou confira os serviços pelo link.", source: catalog };
+  }
   if (intent === "hours") {
     const hours = knowledge?.businessHours;
     const lines = hours ? days.flatMap((day, index) => {
@@ -141,10 +170,27 @@ export function replyLia(question: string, knowledge?: LiaKnowledge): LiaReply {
     return { intent, answer: lines.length ? `Nosso funcionamento cadastrado é: ${lines.join("; ")}. Para vagas de atendimento, consulte a agenda.` : "Você encontra os horários de funcionamento na seção de contato. Para vagas de atendimento, use Ver horários.", source: contact };
   }
   if (intent === "professionals") {
-    const matches = matchLiaOffers(question, knowledge?.offers ?? []);
+    const offers = knowledge?.offers ?? [];
+    const named = findLiaProfessionals(question, offers);
+    const matches = findLiaServiceOptions(question, offers);
+    if (named.length === 1 && matches.length && /\b(quem (atende|faz)|com)\b/.test(normalizeLia(question))) {
+      const selected = matches.filter((offer) => offer.professional === named[0]);
+      if (!selected.length) return { intent, answer: "Não encontrei esse serviço para essa profissional no catálogo atual.", source: catalog };
+      return { intent, answer: `${named[0]} atende: ${[...new Set(selected.map((offer) => offer.service))].join(", ")}.`, source: catalog };
+    }
+    if (named.length === 1) {
+      const services = [...new Set(offers.filter((offer) => offer.professional === named[0]).map((offer) => offer.service))];
+      return { intent, answer: `${named[0]} atende: ${services.join(", ")}. Você pode consultar os horários no agendamento.`, source: catalog };
+    }
+    if (named.length > 1) return { intent, answer: "Encontrei mais de uma profissional com esse nome. Qual delas você quer consultar?", source: catalog };
     if (matches.length) {
-      const names = [...new Set(matches.map((offer) => offer.professional))];
-      return { intent, answer: `${matches[0].service} é oferecido por ${names.join(" e ")} no catálogo atual.`, source: catalog };
+      const grouped = new Map<string, Set<string>>();
+      for (const offer of matches) {
+        if (!grouped.has(offer.service)) grouped.set(offer.service, new Set());
+        grouped.get(offer.service)!.add(offer.professional);
+      }
+      const lines = [...grouped].map(([service, names]) => `${service}: ${[...names].join(", ")}`);
+      return { intent, answer: `No catálogo atual, ${lines.join("; ")}.`, source: catalog };
     }
     const requested = normalizeLia(question);
     const people = [...new Map((knowledge?.offers ?? []).map((offer) => [offer.professionalId, offer.professional])).values()];
@@ -155,16 +201,16 @@ export function replyLia(question: string, knowledge?: LiaKnowledge): LiaReply {
     }
   }
   if (intent === "service") {
-    let matches = matchLiaOffers(question, knowledge?.offers ?? []);
+    let matches = findLiaServiceOptions(question, knowledge?.offers ?? []);
     if (!matches.length) return { intent: "services", ...answers.services };
-    const namedPeople = [...new Set((knowledge?.offers ?? []).map((offer) => offer.professional))]
-      .filter((name) => {
-        const first = normalizeLia(name).split(" ")[0];
-        return first.length >= 4 && new RegExp(`\\b${first}\\b`).test(normalizeLia(question));
-      });
+    const namedPeople = findLiaProfessionals(question, knowledge?.offers ?? []);
     if (namedPeople.length === 1) {
       matches = matches.filter((offer) => offer.professional === namedPeople[0]);
       if (!matches.length) return { intent, answer: "Não encontrei essa combinação de serviço e profissional no catálogo atual. Confira as opções no catálogo.", source: catalog };
+    }
+    const distinctServices = [...new Set(matches.map((offer) => offer.service))];
+    if (distinctServices.length > 1) {
+      return { intent, answer: `Encontrei estas opções: ${distinctServices.join(", ")}. Sobre qual delas você quer saber?`, source: catalog };
     }
     const first = matches[0];
     const variants = matches.map((offer) => {
