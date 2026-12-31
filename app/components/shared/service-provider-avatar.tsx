@@ -6,11 +6,11 @@ const portraits = {
 } as const;
 
 export function ServiceProviderAvatar({ name }: { name: string }) {
-  const key = name.trim().toLowerCase();
+  const key = name.trim().toLowerCase().split(/\s+/)[0];
   const portrait = key === "eliane" || key === "dayanne" ? portraits[key] : null;
   return (
     <span className="service-provider-avatar" aria-hidden="true">
-      {portrait ? <Image {...portrait} alt="" className={`service-provider-portrait--${key}`} /> : name[0]}
+      {portrait ? <Image {...portrait} alt="" className={`service-provider-portrait--${key}`} /> : name.trim().charAt(0).toUpperCase() || "?"}
     </span>
   );
 }

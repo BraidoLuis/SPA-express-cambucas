@@ -4155,7 +4155,8 @@ button:disabled { cursor: not-allowed; opacity: .56; }
   padding: 12px;
 }
 
-.assigned-pro > span {
+.assigned-pro > .service-provider-avatar {
+  flex: 0 0 39px;
   width: 39px;
   height: 39px;
   border-radius: 50%;
@@ -5185,9 +5186,9 @@ small {
   color: var(--text);
 }
 
-.service-search-control:focus-within {
-  outline: 2px solid var(--plum);
-  outline-offset: 2px;
+.service-search:has(input:focus-visible) > label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .service-search-control svg {
@@ -5208,6 +5209,11 @@ small {
   color: inherit;
   font: inherit;
   font-size: 16px;
+}
+
+.service-search-control input:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 .service-search-control input::-webkit-search-cancel-button {
@@ -14032,12 +14038,12 @@ html.dark-theme,
   font-size: 11px;
 }
 
-:is(.professional-filter select, .service-search input, .form-grid select):focus:not(:focus-visible) {
+:is(.professional-filter select, .form-grid select):focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
 }
 
-:is(.professional-filter select, .service-search input, .form-grid select):focus-visible {
+:is(.professional-filter select, .form-grid select):focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: -2px;
   box-shadow: none;

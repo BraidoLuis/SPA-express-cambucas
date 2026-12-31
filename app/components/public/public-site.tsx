@@ -665,7 +665,7 @@ export function PublicSite({
                     {s.description || "Um protocolo completo para cuidar de você com conforto e resultados."}
                   </p>
                   <div className="service-provider">
-                    <ServiceProviderAvatar name={s.professional} />
+                    <ServiceProviderAvatar name={s.professionalFullName || s.professional} />
                     <div><small>COM</small><b>{s.professional}</b></div>
                   </div>
                   <div className="service-price">

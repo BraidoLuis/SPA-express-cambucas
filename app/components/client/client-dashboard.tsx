@@ -429,7 +429,7 @@ function ServiceScheduling({
               </span>
             </div>
             <div className="assigned-pro">
-              <span>{selected.professional[0]}</span>
+              <ServiceProviderAvatar name={selected.professionalFullName || selected.professional} />
               <div>
                 <small>PROFISSIONAL RESPONSÁVEL</small>
                 <b>{selected.professionalFullName || selected.professional}</b>
@@ -695,7 +695,7 @@ function ServiceScheduling({
               <h3>{s.name}</h3>
               <p>{s.description}</p>
               <div className="service-provider">
-                <ServiceProviderAvatar name={s.professional} />
+                <ServiceProviderAvatar name={s.professionalFullName || s.professional} />
                 <div>
                   <small>COM</small>
                   <b>{s.professional}</b>
