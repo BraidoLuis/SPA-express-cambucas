@@ -98,3 +98,11 @@ A rota `/api/cron/media-cleanup` exclui do Storage e do banco as mídias com mai
 ## Observação importante
 
 O layout e os fluxos demonstrativos estão prontos. O cadastro já possui o serviço de integração com o Supabase. Ao desenvolver o backend definitivo, substitua os dados demonstrativos de `app/lib/spa-data.ts` por consultas às tabelas, mantendo os componentes e as regras SQL deste pacote.
+
+## Lia no ambiente local
+
+O chat responde a perguntas frequentes com textos definidos em `app/lib/lia-faq.ts`. O menu de horários consulta o catálogo e a disponibilidade do Supabase. A área da cliente confirma as reservas.
+
+1. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` no `.env.local` do clone. A chave de serviço fica no servidor.
+2. Se o papel `service_role` ainda não puder executar `get_available_slots`, aplique `scripts/sql/lia-availability.sql` no Supabase de desenvolvimento. A instrução não dá acesso direto aos visitantes.
+3. Rode o site e compare os horários exibidos pela Lia com a área da cliente para o mesmo serviço, profissional e data.

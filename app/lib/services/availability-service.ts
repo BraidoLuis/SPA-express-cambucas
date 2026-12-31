@@ -14,12 +14,21 @@ export type BookingGapSuggestion = {
   endLabel: string;
 };
 
-export async function getAvailableSlots(
+export function getAvailableSlots(
   professionalId: string,
   serviceId: string,
   date: string,
 ): Promise<AvailableSlot[]> {
-  const { data, error } = await createClient().rpc(
+  return readAvailableSlots(createClient(), professionalId, serviceId, date);
+}
+
+export async function readAvailableSlots(
+  client: ReturnType<typeof createClient>,
+  professionalId: string,
+  serviceId: string,
+  date: string,
+): Promise<AvailableSlot[]> {
+  const { data, error } = await client.rpc(
     "get_available_slots",
     {
       p_professional_id: professionalId,

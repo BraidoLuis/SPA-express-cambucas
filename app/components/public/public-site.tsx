@@ -5,6 +5,7 @@ import { getClientCatalog } from "../../lib/services/catalog-service";
 import { Icon, Logo, ThemeToggle } from "../shared/spa-ui";
 import { ServiceCoverImage } from "../shared/service-cover-image";
 import { GoogleMapEmbed } from "./google-map-embed";
+import { LiaChat } from "./lia-chat";
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -664,18 +665,22 @@ export function PublicSite({
         </section>
       </main>
 
-      <button
-        className="floating-booking-cta"
-        onClick={() => openBooking()}
-        aria-label="Agendar um horário"
-      >
-        <span>✦</span>
-        <div>
-          <small>RESERVE SEU MOMENTO</small>
-          <b>Agendar horário</b>
-        </div>
-        <strong>→</strong>
-      </button>
+      <div className="public-floating-actions">
+        <button
+          type="button"
+          className="floating-booking-cta"
+          onClick={() => openBooking()}
+          aria-label="Agendar um horário"
+        >
+          <span>✦</span>
+          <div>
+            <small>RESERVE SEU MOMENTO</small>
+            <b>Agendar horário</b>
+          </div>
+          <strong>→</strong>
+        </button>
+        <LiaChat openBooking={openBooking} />
+      </div>
 
       <section className="location-section" id="localizacao">
         <div className="location-copy">

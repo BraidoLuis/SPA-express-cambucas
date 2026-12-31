@@ -22,8 +22,12 @@ type CatalogRow = {
   };
 };
 
-export async function getClientCatalog(): Promise<Service[]> {
-  const { data, error } = await createClient()
+export function getClientCatalog(): Promise<Service[]> {
+  return readClientCatalog(createClient());
+}
+
+export async function readClientCatalog(client: ReturnType<typeof createClient>): Promise<Service[]> {
+  const { data, error } = await client
     .from("professional_services")
     .select(`
       custom_duration_minutes,
