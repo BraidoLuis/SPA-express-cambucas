@@ -28,6 +28,7 @@ import { ProfessionalFilter } from "../shared/professional-filter";
 import { ServiceSearch } from "../shared/service-search";
 import { matchesServiceSearch } from "../../lib/service-search";
 import { useDashboardDrawer } from "../shared/use-dashboard-drawer";
+import { focusServiceCard, serviceCardId, type ServiceCardTarget } from "../../lib/service-card-target";
 import {
   buildAppointmentWhatsAppUrl,
   buildBookingGapWhatsAppUrl,
@@ -52,9 +53,11 @@ function ServiceProviderAvatar({ name }: { name: string }) {
 function ServiceScheduling({
   clientName,
   onAppointmentCreated,
+  requestedCard,
 }: {
   clientName: string;
   onAppointmentCreated: () => void | Promise<void>;
+  requestedCard?: ServiceCardTarget;
 }) {
   const requests = useBookingRequests();
   const today = bookingToday();
@@ -92,6 +95,9 @@ function ServiceScheduling({
   const filters = ["Todos", ...Array.from(new Set(catalog.map((service) => service.category)))];
   const professionalOptions = useMemo(() => Array.from(new Map(catalog.filter((service) => service.professionalId).map((service) => [service.professionalId!, { id: service.professionalId!, name: service.professionalFullName || service.professional }])).values()).sort((a, b) => a.name.localeCompare(b.name)), [catalog]);
   const visibleServices = catalog.filter((service) => (catalogFilter === "Todos" || service.category === catalogFilter) && (professionalFilter === "all" || service.professionalId === professionalFilter) && matchesServiceSearch(service.name, catalogSearch));
+  useEffect(() => {
+    if (requestedCard && catalog.length) focusServiceCard(requestedCard);
+  }, [requestedCard, catalog]);
   function resetClientCarousel() { clientCarousel.current?.scrollTo({ left: 0, behavior: "smooth" }); }
   const loadCatalog = useCallback(async () => {
     const ticket = requests.begin("catalog");
@@ -679,7 +685,7 @@ function ServiceScheduling({
       {!catalogLoading && !catalogError && catalog.length > 0 && visibleServices.length === 0 && <div className="catalog-feedback empty" role="status"><p>Nenhum serviço corresponde à pesquisa e aos filtros selecionados.</p><button type="button" onClick={() => { setCatalogFilter("Todos"); setProfessionalFilter("all"); setCatalogSearch(""); resetClientCarousel(); }}>Limpar filtros</button></div>}
       <div className="client-service-grid mobile-carousel" ref={clientCarousel}>
         {visibleServices.map((s) => (
-          <article key={`${s.id}-${s.professionalId}`}>
+          <article id={s.id && s.professionalId ? serviceCardId({ serviceId: s.id, professionalId: s.professionalId }) : undefined} tabIndex={-1} key={`${s.id}-${s.professionalId}`}>
             <div className="client-service-image">
               <ServiceCoverImage src={s.image} alt={s.name} />
               <span>{s.category}</span>
@@ -745,6 +751,7 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
     ? "Prazo de cancelamento encerrado."
     : cancellationUnavailableMessage(rules);
   const [tab, setTab] = useState("Serviços");
+  const [liaCard, setLiaCard] = useState<{ target: ServiceCardTarget; sequence: number } | null>(null);
   const [appointments, setAppointments] = useState<ClientAppointment[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [appointmentsError, setAppointmentsError] = useState("");
@@ -766,6 +773,11 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
   const openServicesFromChat = () => {
     goServices();
     window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const openCardFromChat = (target?: ServiceCardTarget) => {
+    if (!target) { openServicesFromChat(); return; }
+    setLiaCard((previous) => ({ target, sequence: (previous?.sequence ?? 0) + 1 }));
+    goServices();
   };
   const clientName = displayName;
   const firstName = clientName.split(" ")[0];
@@ -924,8 +936,10 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
         </div>
         {tab === "Serviços" && (
           <ServiceScheduling
+            key={liaCard?.sequence ?? 0}
             clientName={clientName}
             onAppointmentCreated={loadAppointments}
+            requestedCard={liaCard?.target}
           />
         )}
         {tab === "Início" && (
@@ -1174,7 +1188,7 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
         )}
       </main>
       <div className="spa-floating-actions">
-        <LiaChat openBooking={openServicesFromChat} openServices={openServicesFromChat} />
+        <LiaChat openBooking={openCardFromChat} openServices={openServicesFromChat} />
       </div>
       <ActionDialog
         open={appointmentToCancel !== null}

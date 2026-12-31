@@ -3,6 +3,7 @@ import { CookieBanner } from "./components/shared/cookie-banner";
 import localFont from "next/font/local";
 import { THEME_PREFERENCE_KEY } from "./lib/theme";
 import "./globals.css";
+import "./components/public/spa-benefits.css";
 
 const siteUrl = "https://www.spaexpresscambucas.com.br";
 

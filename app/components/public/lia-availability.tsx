@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import styles from "./lia-chat.module.css";
+import type { ServiceCardTarget } from "../../lib/service-card-target";
 
 type Offer = { serviceId: string; service: string; professionalId: string; professional: string };
 type Catalog = { today: string; offers: Offer[] };
@@ -136,7 +137,7 @@ function LiaPicker({ label, placeholder, value, options, disabled, onChange }: {
   );
 }
 
-export function LiaAvailability({ openBooking }: { openBooking: () => void }) {
+export function LiaAvailability({ openBooking }: { openBooking: (target?: ServiceCardTarget) => void }) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
   const [serviceId, setServiceId] = useState("");
@@ -218,10 +219,19 @@ export function LiaAvailability({ openBooking }: { openBooking: () => void }) {
         {catalog && !services.length && <p>Nenhum serviço está disponível no catálogo agora.</p>}
         {error && <p>{error}</p>}
         {times && (times.length > 0
-          ? <p><strong>Horários livres:</strong> {times.join(", ")}. A disponibilidade pode mudar até a confirmação.</p>
+          ? <section className={styles.slotResults} aria-label="Horários disponíveis">
+              <div className={styles.slotHeading}>
+                <strong>Horários disponíveis</strong>
+                <small>{date.split("-").reverse().join("/")} · {professionals.find((item) => item.professionalId === professionalId)?.professional}</small>
+              </div>
+              <div className={styles.slotGrid}>
+                {times.map((time) => <span className={styles.slotCard} key={time}>{time}</span>)}
+              </div>
+              <p>A disponibilidade pode mudar até a confirmação.</p>
+            </section>
           : <p>Não há horários livres para essa combinação na data escolhida.</p>)}
       </div>
-      {(times || error) && <button type="button" onClick={openBooking}>Abrir agendamento</button>}
+      {(times || error) && <button type="button" onClick={() => openBooking(serviceId && professionalId ? { serviceId, professionalId } : undefined)}>Abrir agendamento</button>}
     </div>
   );
 }

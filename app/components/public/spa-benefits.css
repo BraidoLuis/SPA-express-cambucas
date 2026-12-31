@@ -1,0 +1,134 @@
+/* The public navigation uses the SPA's display typeface. */
+.public-header nav :is(a, button),
+.public-header .header-actions button.primary {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+}
+
+.quick-benefits {
+  display: block;
+  padding: 22px clamp(20px, 6vw, 96px);
+  background: linear-gradient(110deg, #fffaf7, #fff 48%, #f9f1f8);
+  border-top: 1px solid #eadbe5;
+  border-bottom: 1px solid #eadbe5;
+}
+
+.quick-benefits > .quick-benefits-inner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  gap: 0;
+}
+
+.quick-benefits .spa-benefit {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px clamp(16px, 2.6vw, 42px);
+  min-width: 0;
+  border-right: 1px solid #e5d5e1;
+}
+
+.quick-benefits .spa-benefit:last-child {
+  border: 0;
+}
+
+.quick-benefits .spa-benefit-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+  border: 1px solid #ddc7d9;
+  background: linear-gradient(145deg, #fff8ee, #efdfed);
+  color: #805127;
+  box-shadow: inset 0 0 0 4px #ffffff80, 0 4px 12px #75476713;
+}
+
+.spa-benefit-icon svg {
+  width: 37px;
+  height: 37px;
+}
+
+.quick-benefits .spa-benefit-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-benefits .spa-benefit-copy b {
+  color: #50283f;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.quick-benefits .spa-benefit-copy small {
+  color: #685d66;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.dark-theme .quick-benefits {
+  background: linear-gradient(110deg, #30232c, #241e27 50%, #352436);
+  border-color: #534052;
+}
+
+.dark-theme .quick-benefits .spa-benefit {
+  border-color: #534052;
+}
+
+.dark-theme .quick-benefits .spa-benefit:last-child {
+  border: 0;
+}
+
+.dark-theme .quick-benefits .spa-benefit-icon {
+  color: #f1c88d;
+  background: linear-gradient(145deg, #513544, #392a3d);
+  border-color: #765568;
+  box-shadow: inset 0 0 0 4px #ffffff0b;
+}
+
+.dark-theme .quick-benefits .spa-benefit-copy b {
+  color: #f7e5ef;
+}
+
+.dark-theme .quick-benefits .spa-benefit-copy small {
+  color: #d0bdcb;
+}
+
+@media (max-width: 760px) {
+  .quick-benefits {
+    padding: 12px 20px;
+  }
+
+  .quick-benefits > .quick-benefits-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-benefits .spa-benefit {
+    padding: 12px 4px;
+    border-right: 0;
+    border-bottom: 1px solid #e5d5e1;
+    gap: 14px;
+  }
+
+  .quick-benefits .spa-benefit-icon {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+  }
+
+  .spa-benefit-icon svg {
+    width: 31px;
+    height: 31px;
+  }
+}

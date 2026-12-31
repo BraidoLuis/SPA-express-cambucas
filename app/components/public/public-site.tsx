@@ -2,7 +2,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { services as fallbackServices, type Service } from "../../lib/spa-data";
 import { getClientCatalog } from "../../lib/services/catalog-service";
-import { Icon, Logo, ThemeToggle } from "../shared/spa-ui";
+import { Logo, ThemeToggle } from "../shared/spa-ui";
+import { SpaBenefits } from "./spa-benefits";
 import { ServiceCoverImage } from "../shared/service-cover-image";
 import { SocialIcon } from "../shared/social-icon";
 import { GoogleMapEmbed } from "./google-map-embed";
@@ -25,6 +26,7 @@ import { ShowcaseCarousel } from "../shared/showcase-carousel";
 import { ProfessionalFilter } from "../shared/professional-filter";
 import { ServiceSearch } from "../shared/service-search";
 import { matchesServiceSearch } from "../../lib/service-search";
+import { focusServiceCard, serviceCardId, type ServiceCardTarget } from "../../lib/service-card-target";
 
 const weekdayNames: Record<string, string> = {
   "0": "Dom",
@@ -77,6 +79,8 @@ export function PublicSite({
   const [homeFilter, setHomeFilter] = useState("Todos");
   const [homeSearch, setHomeSearch] = useState("");
   const [homeProfessional, setHomeProfessional] = useState("all");
+  const [requestedCard, setRequestedCard] = useState<ServiceCardTarget | null>(null);
+  const focusedCard = useRef<ServiceCardTarget | null>(null);
   const [aboutSlide, setAboutSlide] = useState(0);
   const [heroSlide, setHeroSlide] = useState(0);
   const homeCarousel = useRef<HTMLDivElement>(null);
@@ -126,6 +130,19 @@ export function PublicSite({
   const serviceFilters = useMemo(() => ["Todos", ...new Set(catalog.map((item) => item.category))], [catalog]);
   const professionalOptions = useMemo(() => Array.from(new Map(catalog.filter((item) => item.professionalId).map((item) => [item.professionalId!, { id: item.professionalId!, name: item.professionalFullName || item.professional }])).values()).sort((a, b) => a.name.localeCompare(b.name)), [catalog]);
   const visibleServices = catalog.filter((item) => (homeFilter === "Todos" || item.category === homeFilter) && (homeProfessional === "all" || item.professionalId === homeProfessional) && matchesServiceSearch(item.name, homeSearch));
+  useEffect(() => {
+    if (requestedCard && focusedCard.current !== requestedCard && focusServiceCard(requestedCard)) {
+      focusedCard.current = requestedCard;
+    }
+  }, [requestedCard, catalog, homeFilter, homeProfessional, homeSearch]);
+
+  function openCardFromLia(target?: ServiceCardTarget) {
+    if (!target) { openBooking(); return; }
+    setHomeFilter("Todos");
+    setHomeProfessional("all");
+    setHomeSearch("");
+    setRequestedCard(target);
+  }
   const eliane = catalog.find((item) =>
     (item.professionalFullName || item.professional)
       .toLocaleLowerCase("pt-BR")
@@ -494,29 +511,7 @@ export function PublicSite({
           </div>
         </section>
 
-        <section className="quick-benefits">
-          <div>
-            <Icon>♡</Icon>
-            <span>
-              <b>Cuidado personalizado</b>
-              <small>Protocolos pensados para você</small>
-            </span>
-          </div>
-          <div>
-            <Icon>♧</Icon>
-            <span>
-              <b>Profissionais qualificadas</b>
-              <small>Experiência e carinho</small>
-            </span>
-          </div>
-          <div>
-            <Icon>⌁</Icon>
-            <span>
-              <b>Ambiente acolhedor</b>
-              <small>Seu momento de tranquilidade</small>
-            </span>
-          </div>
-        </section>
+        <SpaBenefits />
 
         <section className="services-section" id="servicos">
           <div className="section-heading">
@@ -566,7 +561,7 @@ export function PublicSite({
           {visibleServices.length === 0 && <div className="catalog-feedback empty" role="status"><p>Nenhum serviço corresponde à pesquisa e aos filtros selecionados.</p><button type="button" onClick={() => { setHomeFilter("Todos"); setHomeProfessional("all"); setHomeSearch(""); }}>Limpar filtros</button></div>}
           <div className="service-grid mobile-carousel" ref={homeCarousel}>
             {visibleServices.map((s, index) => (
-              <article className="service-card motion-card" style={{ "--stagger-index": index } as React.CSSProperties} key={`${s.id || s.name}-${s.professionalId || "fallback"}`}>
+              <article id={s.id && s.professionalId ? serviceCardId({ serviceId: s.id, professionalId: s.professionalId }) : undefined} tabIndex={-1} className="service-card motion-card" style={{ "--stagger-index": index } as React.CSSProperties} key={`${s.id || s.name}-${s.professionalId || "fallback"}`}>
                 <div className="service-image">
                   <ServiceCoverImage src={s.image} alt={s.name} />
                   <span>{s.category}</span>
@@ -673,7 +668,7 @@ export function PublicSite({
           </div>
           <strong>→</strong>
         </button>
-        <LiaChat openBooking={openBooking} />
+        <LiaChat openBooking={openCardFromLia} />
       </div>
 
       <section className="location-section" id="localizacao">

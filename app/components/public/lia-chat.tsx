@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { Send, X } from "lucide-react";
+import { ChevronLeft, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { availabilityQuestion, liaFaq } from "../../lib/lia-faq";
 import { LiaAvailability } from "./lia-availability";
+import type { ServiceCardTarget } from "../../lib/service-card-target";
 import styles from "./lia-chat.module.css";
 
 type LiaChatProps = {
-  openBooking: () => void;
+  openBooking: (target?: ServiceCardTarget) => void;
   openServices?: () => void;
 };
 
@@ -36,6 +37,8 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
   const pointerStartedOutside = useRef(false);
   const conversation = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
+  const launcher = useRef<HTMLButtonElement>(null);
   const [messages, setMessages] = useState<Exchange[]>([]);
   const [showAvailability, setShowAvailability] = useState(false);
 
@@ -44,9 +47,9 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
     if (panel && (messages.length || showAvailability)) panel.scrollTop = panel.scrollHeight;
   }, [messages, showAvailability]);
 
-  function openBookingFromChat() {
+  function openBookingFromChat(target?: ServiceCardTarget) {
     dialog.current?.close();
-    openBooking();
+    openBooking(target);
   }
 
   function openSource(event: MouseEvent<HTMLAnchorElement>) {
@@ -88,16 +91,30 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.launcher}
-        aria-haspopup="dialog"
-        aria-controls="lia-chat"
-        onClick={() => dialog.current?.showModal()}
-      >
-        <LiaAvatar size={60} />
-        <span>Fale com a Lia</span>
-      </button>
+      <div className={styles.launcherWrap}>
+        {collapsed ? (
+          <button ref={launcher} type="button" className={styles.collapsedLauncher}
+            aria-label="Mostrar botão da Lia" aria-expanded={false}
+            onClick={() => { setCollapsed(false); requestAnimationFrame(() => launcher.current?.focus()); }}>
+            <LiaAvatar size={48} />
+            <ChevronLeft size={15} aria-hidden="true" />
+          </button>
+        ) : (
+          <>
+            <button ref={launcher} type="button" className={styles.launcher}
+              aria-haspopup="dialog" aria-controls="lia-chat"
+              onClick={() => dialog.current?.showModal()}>
+              <LiaAvatar size={60} />
+              <span>Fale com a Lia</span>
+            </button>
+            <button type="button" className={styles.collapseButton}
+              aria-label="Recolher botão da Lia" title="Recolher Lia"
+              onClick={() => { setCollapsed(true); requestAnimationFrame(() => launcher.current?.focus()); }}>
+              <X size={14} aria-hidden="true" />
+            </button>
+          </>
+        )}
+      </div>
 
       <dialog
         id="lia-chat"
