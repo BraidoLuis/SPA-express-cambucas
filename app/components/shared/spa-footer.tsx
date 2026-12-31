@@ -86,41 +86,118 @@ export function SpaFooter({ settings, openBooking, client = false }: {
   const formattedBusinessHours = formatBusinessHours(current?.businessHours);
   const publicPath = client ? "/" : "";
   return (
-    <footer id="contato" className="spa-footer">
-      <div className="spa-footer-inner">
-        <div className="spa-footer-content">
-          <div className="spa-footer-brand">
-            <Logo compact />
+      <footer id="contato">
+        <div className="footer-top">
+          <div>
+            <Logo />
+
+            <p>
+              {business?.description ||
+                "Beleza, cuidado e bem-estar em cada atendimento."}
+            </p>
+
             <div className="socials" aria-label="Redes sociais e contato">
-              {business?.instagramUrl && <a href={business.instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram do SPA Express Cambucás"><SocialIcon name="instagram" /></a>}
-              {business?.whatsappUrl && <a href={business.whatsappUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp do SPA Express Cambucás"><SocialIcon name="whatsapp" /></a>}
-              {business?.email && <a href={emailHref} aria-label="Enviar e-mail para o SPA Express Cambucás"><SocialIcon name="email" /></a>}
+              {business?.instagramUrl && (
+                <a
+                  href={business.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram do SPA Express Cambucás"
+                  title="Instagram"
+                >
+                  <SocialIcon name="instagram" />
+                </a>
+              )}
+
+              {business?.whatsappUrl && (
+                <a
+                  href={business.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="WhatsApp do SPA Express Cambucás"
+                  title="WhatsApp"
+                >
+                  <SocialIcon name="whatsapp" />
+                </a>
+              )}
+
+              {business?.email && (
+                <a
+                  href={emailHref}
+                  aria-label="Enviar e-mail para o SPA Express Cambucás"
+                  title="E-mail"
+                >
+                  <SocialIcon name="email" />
+                </a>
+              )}
             </div>
           </div>
-          <nav className="spa-footer-links" aria-label="Links do rodapé">
-            <a href={publicPath + "#sobre"}>Sobre nós</a>
-            <a href={publicPath + "#servicos"}>Serviços</a>
-            <a href={publicPath + "#localizacao"}>Localização</a>
-            <button type="button" onClick={openBooking}>Agendamento</button>
-            <a href="/termos-de-uso">Termos de Uso</a>
-            <a href="/politica-de-privacidade">Política de Privacidade</a>
-          </nav>
-          <div className="spa-footer-contact">
-            {business?.phone && <a className="footer-contact-item" href={phoneHref}><Phone aria-hidden="true" /><span>{business.phone}</span></a>}
-            {business?.email && <a className="footer-contact-item" href={emailHref}><SocialIcon name="email" /><span>{business.email}</span></a>}
+
+          <div>
+            <h4>Navegue</h4>
+            <a href={`${publicPath}#sobre`}>Sobre nós</a>
+            <a href={`${publicPath}#servicos`}>Serviços</a>
+            <a href={`${publicPath}#localizacao`}>Localização</a>
+            <a href="/termos-de-uso">
+              Termos de Uso
+            </a>
+
+            <a href="/politica-de-privacidade">
+              Política de Privacidade
+            </a>
+            <button type="button" onClick={() => openBooking()}>
+              Agendamento
+            </button>
+          </div>
+
+          <div>
+            <h4>Contato</h4>
+
+            {business?.phone && (
+              <a className="footer-contact-item" href={phoneHref}>
+                <Phone aria-hidden="true" />
+                <span>{business.phone}</span>
+              </a>
+            )}
+
+            {business?.email && (
+              <a className="footer-contact-item" href={emailHref}>
+                <SocialIcon name="email" />
+                <span>{business.email}</span>
+              </a>
+            )}
+
             <div className="footer-contact-item footer-business-hours">
               <Clock3 aria-hidden="true" />
-              <span>{compactBusinessHours(formattedBusinessHours).join(" · ")}</span>
+
+              <div className="footer-hours-full" style={{ fontSize: "12px", color: "#b9aeb7" }}>
+                {formattedBusinessHours.map((hours) => (
+                  <span key={hours}>{hours}</span>
+                ))}
+              </div>
+              <div className="footer-hours-compact">
+                {compactBusinessHours(formattedBusinessHours).map((hours) => <span key={hours}>{hours}</span>)}
+              </div>
             </div>
           </div>
         </div>
+
         <div className="copyright">
-          <span>© {new Date().getFullYear()} {business?.name || "SPA Express Cambucás"}</span>
-          <a href={creatorWebsiteUrl} target="_blank" rel="noreferrer" className="footer-creator">
-            <BriefcaseBusiness aria-hidden="true" /><span>Criado por Luis Braido</span>
+          <span>
+            © {new Date().getFullYear()}{" "}
+            {business?.name || "SPA Express Cambucás"}
+          </span>
+
+          <a
+            href={creatorWebsiteUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="footer-creator"
+          >
+            <BriefcaseBusiness aria-hidden="true" />
+            <span>Criado por Luis Braido</span>
           </a>
         </div>
-      </div>
-    </footer>
+      </footer>
   );
 }
