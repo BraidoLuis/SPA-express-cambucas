@@ -221,6 +221,32 @@ describe("reserva e identidade da tentativa de e-mail", () => {
 });
 
 describe("resultados confirmados no banco e aceitos pelo provedor", () => {
+  it("inclui convite opcional de avaliação na confirmação da cliente", async () => {
+    await processAppointmentCreatedEmails("appointment");
+    const message = mocks.send.mock.calls[0][0] as { html: string; text: string };
+    expect(message.html).toContain("Avaliar o SPA no Google");
+    expect(message.text).toContain("https://");
+    expect(message.text).toContain("avalie o SPA no Google");
+  });
+
+  it("não solicita avaliação em cancelamentos ou mensagens à profissional", async () => {
+    notification.notification_type = "appointment_cancelled";
+    appointment.status = "cancelled";
+    await processAppointmentCreatedEmails("appointment");
+    const cancelled = mocks.send.mock.calls[0][0] as { html: string; text: string };
+    expect(cancelled.html).not.toContain("Avaliar o SPA no Google");
+
+    notification.status = "pending";
+    notification.attempts = 0;
+    notification.notification_type = "appointment_created";
+    notification.recipient_id = "professional-profile";
+    appointment.status = "confirmed";
+    await processAppointmentCreatedEmails("appointment");
+    const professional = mocks.send.mock.calls[1][0] as { html: string; text: string };
+    expect(professional.html).not.toContain("Avaliar o SPA no Google");
+    expect(professional.text).not.toContain("avalie o SPA no Google");
+  });
+
   it.each([
     ["appointment_created", "confirmed", "appointment-created"],
     ["appointment_cancelled", "cancelled", "appointment-cancelled"],

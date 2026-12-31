@@ -5,6 +5,7 @@ import { BookingDatePicker } from "../shared/booking-date-picker";
 import { CatalogFilterPanel } from "../shared/catalog-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Service } from "../../lib/spa-data";
+import { googleReviewUrl } from "../../lib/google-review";
 import { bookingToday, bookingDayWindow, formatBookingDate, isBookingDate } from "../../lib/booking-calendar";
 import { Logo, ThemeToggle } from "../shared/spa-ui";
 import type { AuthProfile } from "../../lib/services/auth-service";
@@ -399,6 +400,9 @@ function ServiceScheduling({
         <div className="confirmation-channels">
           <span>✓ Agendamento registrado no aplicativo</span>
           <span>✉ Confirmação por e-mail preparada</span>
+          <small>
+            Depois do atendimento, se desejar, <a href={googleReviewUrl()} target="_blank" rel="noopener noreferrer">avalie o SPA no Google</a>.
+          </small>
 
           {whatsappUrl ? (
             <>

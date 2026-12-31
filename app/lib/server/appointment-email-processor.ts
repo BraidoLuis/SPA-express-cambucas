@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createAdminClient } from "../../../lib/supabase/admin";
+import { googleReviewUrl } from "../../lib/google-review";
 import {
   getResendClient,
   getResendFromEmail,
@@ -659,6 +660,14 @@ export async function processAppointmentEmails(
         `
         : "";
 
+    const inviteToReview = isCreated && audience === "client";
+    const reviewUrl = googleReviewUrl();
+    const reviewHtml = inviteToReview ? `
+          <p style="margin:20px 0 0;font-size:14px;line-height:1.6;color:#6f596b">
+            Depois do atendimento, se desejar, conte como foi sua experiência no Google.
+            <a href="${escapeHtml(reviewUrl)}" style="color:#5f1f58;font-weight:bold">Avaliar o SPA no Google</a>
+          </p>` : "";
+
     const html = `
       <div style="margin:0;background:#fbf5f9;padding:32px 16px;font-family:Arial,sans-serif;color:#3b2538">
         <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #eadbe6;border-radius:20px;padding:32px">
@@ -724,6 +733,7 @@ export async function processAppointmentEmails(
           <p style="margin:0;font-size:14px;line-height:1.6;color:#6f596b">
             ${escapeHtml(closingMessage)}
           </p>
+          ${reviewHtml}
         </div>
       </div>
     `;
@@ -746,6 +756,7 @@ export async function processAppointmentEmails(
         : "",
       "",
       closingMessage,
+      inviteToReview ? `Depois do atendimento, se desejar, avalie o SPA no Google: ${reviewUrl}` : "",
     ]
       .filter(Boolean)
       .join("\n");

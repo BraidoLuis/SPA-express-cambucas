@@ -2,7 +2,7 @@ import { massiveLiaPatterns } from "./lia-massive-patterns";
 
 export type LiaIntent = "hours" | "address" | "payment" | "cancel" | "booking" |
   "availability" | "services" | "professionals" | "contact" | "account" |
-  "service" | "care" | "greeting" | "thanks" | "complaint" | "unknown";
+  "service" | "care" | "greeting" | "thanks" | "complaint" | "identity" | "help" | "benefits" | "unknown";
 
 export type LiaOffer = {
   serviceId: string;
@@ -116,6 +116,9 @@ export function classifyLia(question: string, offers: LiaOffer[] = []): LiaInten
   if (/\b(onde fica|localizacao de|endereco de) (paris|londres|lisboa|tokyo|a torre eiffel|o aeroporto)\b/.test(q)) return "unknown";
   if (/\b(preco|valor|quanto custa)\b.*\b(carro|apartamento|dolar|passagem aerea|bitcoin)\b/.test(q)) return "unknown";
   if (/\b(nao gostei|fiquei insatisfeit[ao]|estou insatisfeit[ao]|quero reclamar|fazer uma reclamacao|tive um problema no atendimento|mau atendimento|fui mal atendid[ao])\b/.test(q)) return "complaint";
+  if (/\b(quem (e voce|e voces|e vc|e a lia)|qual (e )?(o )?(seu|teu) nome|como (voce|voces) se chama|se apresente|o que voce e)\b/.test(q)) return "identity";
+  if (/\b(como (voce|voces) (pode|podem) (me )?ajudar|em que (voce|voces) (pode|podem) (me )?ajudar|o que (voce|voces) (faz|fazem|sabe fazer|pode fazer)|como (voce|voces) funciona[m]?)\b/.test(q)) return "help";
+  if (/\b(pq|porque|por que|por qual motivo|vale a pena)\b.*\b(marcar|agendar|reservar|fazer|ir|escolher)\b.*\b(spa|servicos?|atendimento|sessao)\b/.test(q)) return "benefits";
   if (findLiaProfessionals(q, offers).length && /\b(servicos?|atende|atendem|faz|fazem|oferece|oferecem|especialidade|trabalha)\b/.test(q) &&
       !/\b(quanto custa|preco|valor|duracao|quanto tempo|agend\w*|horarios?|disponive\w*|vaga\w*)\b/.test(q)) return "professionals";
   for (const [intent, pattern] of rules) if (pattern.test(q)) return intent;
@@ -153,6 +156,9 @@ export function replyLia(question: string, knowledge?: LiaKnowledge): LiaReply {
     greeting: { answer: "Oi! Que bom ter você aqui. Posso ajudar com serviços, valores, localização e horários disponíveis. O que você gostaria de saber?" },
     thanks: { answer: "Por nada! Se precisar de mais alguma coisa sobre o SPA, estou por aqui." },
     complaint: { answer: "Sinto muito pela sua experiência. Para que a equipe possa entender e ajudar, use os canais de contato do SPA. Evite enviar dados sensíveis aqui.", source: contact },
+    identity: { answer: "Eu sou a Lia, assistente virtual do SPA Express Cambucás. Posso ajudar você a conhecer os serviços e consultar informações e horários." },
+    help: { answer: "Posso mostrar serviços, preços e duração do catálogo, informar quais profissionais atendem, orientar sobre agendamentos e ajudar a consultar horários livres. O que você gostaria de saber?" },
+    benefits: { answer: "O SPA oferece cuidados corporais, faciais e de unhas com atendimento personalizado. Você pode conhecer as opções, comparar valores e duração e escolher um horário que se encaixe na sua rotina.", source: catalog },
     unknown: { answer: "Ainda não tenho informação suficiente para responder com segurança. Posso ajudar com serviços, preços, localização e horários. Para outras dúvidas, fale com a equipe.", source: contact },
   };
   if (!knowledge && ["services", "service", "professionals"].includes(intent)) {
