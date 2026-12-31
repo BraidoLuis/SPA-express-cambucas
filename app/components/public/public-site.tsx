@@ -665,7 +665,7 @@ export function PublicSite({
         </section>
       </main>
 
-      <div className="public-floating-actions">
+      <div className="spa-floating-actions">
         <button
           type="button"
           className="floating-booking-cta"

@@ -21,6 +21,7 @@ import { getCancellationRules } from "../../lib/services/cancellation-rules-serv
 import { ClientProfileForm } from "./client-profile-form";
 import { ActionDialog } from "../shared/action-dialog";
 import { ServiceCoverImage } from "../shared/service-cover-image";
+import { LiaChat } from "../public/lia-chat";
 import { ArrowLeft, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Home, LogOut, Menu, Plus, UserRound, X } from "lucide-react";
 import { ShowcaseCarousel } from "../shared/showcase-carousel";
 import { ProfessionalFilter } from "../shared/professional-filter";
@@ -762,6 +763,10 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
   );
 
   const goServices = () => setTab("Serviços");
+  const openServicesFromChat = () => {
+    goServices();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   const clientName = displayName;
   const firstName = clientName.split(" ")[0];
   const initials = clientName.split(" ").slice(0, 2).map((name) => name[0]).join("").toUpperCase();
@@ -1168,6 +1173,9 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
           />
         )}
       </main>
+      <div className="spa-floating-actions">
+        <LiaChat openBooking={openServicesFromChat} openServices={openServicesFromChat} />
+      </div>
       <ActionDialog
         open={appointmentToCancel !== null}
         title="Cancelar seu horário?"

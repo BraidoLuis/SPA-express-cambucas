@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { Send, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { availabilityQuestion, liaFaq } from "../../lib/lia-faq";
 import { LiaAvailability } from "./lia-availability";
 import styles from "./lia-chat.module.css";
 
 type LiaChatProps = {
   openBooking: () => void;
+  openServices?: () => void;
 };
 
 type Exchange = {
@@ -30,7 +31,7 @@ function LiaAvatar({ size }: { size: number }) {
   );
 }
 
-export function LiaChat({ openBooking }: LiaChatProps) {
+export function LiaChat({ openBooking, openServices }: LiaChatProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const conversation = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
@@ -45,6 +46,17 @@ export function LiaChat({ openBooking }: LiaChatProps) {
   function openBookingFromChat() {
     dialog.current?.close();
     openBooking();
+  }
+
+  function openSource(event: MouseEvent<HTMLAnchorElement>) {
+    dialog.current?.close();
+    if (!openServices || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const href = event.currentTarget.getAttribute("href");
+    if (href === "/?access=client" || href === "/#servicos") {
+      event.preventDefault();
+      if (href === "/?access=client") openBooking();
+      else openServices();
+    }
   }
 
   function ask(question: string) {
@@ -117,7 +129,9 @@ export function LiaChat({ openBooking }: LiaChatProps) {
               <p className={styles.message}>{message.answer}</p>
               {message.source && (
                 <div className={styles.sources}>
-                  <a href={message.source.href} onClick={() => dialog.current?.close()}>{message.source.title}</a>
+                  <a href={message.source.href} onClick={openSource}>
+                    {message.source.title}
+                  </a>
                 </div>
               )}
             </div>
@@ -139,9 +153,14 @@ export function LiaChat({ openBooking }: LiaChatProps) {
           >
             {showAvailability ? "Fechar consulta" : "Ver horários"}
           </button>
-          <a href="#servicos" onClick={() => dialog.current?.close()}>
-            Conhecer serviços
-          </a>
+          {openServices ? (
+            <button type="button" onClick={() => {
+              dialog.current?.close();
+              openServices();
+            }}>Conhecer serviços</button>
+          ) : (
+            <a href="#servicos" onClick={() => dialog.current?.close()}>Conhecer serviços</a>
+          )}
         </div>
 
         <form className={styles.composer} onSubmit={sendMessage}>

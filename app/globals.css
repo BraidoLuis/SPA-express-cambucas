@@ -5673,7 +5673,7 @@ small {
   animation-delay: 1.4s;
 }
 
-.public-floating-actions {
+.spa-floating-actions {
   position: fixed;
   z-index: 30;
   right: max(24px, env(safe-area-inset-right));
@@ -5684,7 +5684,7 @@ small {
 }
 
 @media (min-width: 641px) {
-  body:has(.cookie-banner) .public-floating-actions {
+  body:has(.cookie-banner) .spa-floating-actions {
     bottom: 158px;
   }
 }
@@ -5703,7 +5703,7 @@ small {
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.public-floating-actions:has(dialog[open]) .floating-booking-cta {
+.spa-floating-actions:has(dialog[open]) .floating-booking-cta {
   visibility: hidden;
 }
 
@@ -16452,8 +16452,12 @@ html.dark-theme,
   color: #ffc8d1 !important;
 }
 
+.client-portal > main {
+  padding-bottom: max(96px, calc(80px + env(safe-area-inset-bottom)));
+}
+
 @media (max-width: 640px) {
-  .public-floating-actions {
+  .spa-floating-actions {
     right: max(12px, env(safe-area-inset-right));
     bottom: max(12px, env(safe-area-inset-bottom));
     gap: 6px;
