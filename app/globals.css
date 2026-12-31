@@ -4003,7 +4003,10 @@ button:disabled { cursor: not-allowed; opacity: .56; }
   border-top: 1px solid #f2ebef;
 }
 
-.service-provider > span {
+.service-provider-avatar {
+  position: relative;
+  flex: 0 0 29px;
+  overflow: hidden;
   width: 29px;
   height: 29px;
   border-radius: 50%;
@@ -4013,6 +4016,24 @@ button:disabled { cursor: not-allowed; opacity: .56; }
   place-items: center;
   font-size: 12px;
   font-weight: 700;
+}
+
+.service-provider-avatar img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+.service-provider-portrait--eliane {
+  width: 188%;
+  left: -69%;
+  top: -31%;
+}
+
+.service-provider-portrait--dayanne {
+  width: 138%;
+  left: -20%;
+  top: -49%;
 }
 
 .service-provider > div {
@@ -7902,7 +7923,7 @@ small {
   border-color: #594650;
 }
 
-.dark-theme .service-provider > span {
+.dark-theme .service-provider-avatar {
   background: #4b3947;
   color: #f5c8ed;
 }

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Service } from "../../lib/spa-data";
 import { bookingToday, formatBookingDate, isBookingDate, shiftBookingDate } from "../../lib/booking-calendar";
@@ -30,6 +31,22 @@ import {
   buildAppointmentWhatsAppUrl,
   buildBookingGapWhatsAppUrl,
 } from "../../lib/appointment-whatsapp";
+
+const providerPortraits = {
+  eliane: { src: "/eliane.png", width: 394, height: 634, sizes: "56px" },
+  dayanne: { src: "/dayanne.png", width: 375, height: 666, sizes: "42px" },
+} as const;
+
+function ServiceProviderAvatar({ name }: { name: string }) {
+  const key = name.trim().toLowerCase();
+  const portrait = key === "eliane" || key === "dayanne" ? providerPortraits[key] : null;
+
+  return (
+    <span className="service-provider-avatar" aria-hidden="true">
+      {portrait ? <Image {...portrait} alt="" className={`service-provider-portrait--${key}`} /> : name[0]}
+    </span>
+  );
+}
 
 function ServiceScheduling({
   clientName,
@@ -670,7 +687,7 @@ function ServiceScheduling({
               <h3>{s.name}</h3>
               <p>{s.description}</p>
               <div className="service-provider">
-                <span>{s.professional[0]}</span>
+                <ServiceProviderAvatar name={s.professional} />
                 <div>
                   <small>COM</small>
                   <b>{s.professional}</b>
