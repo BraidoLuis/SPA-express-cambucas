@@ -5,6 +5,7 @@ import { Check, ChevronDown, Search } from "lucide-react";
 import styles from "./lia-chat.module.css";
 import { BookingDatePicker } from "../shared/booking-date-picker";
 import type { ServiceCardTarget } from "../../lib/service-card-target";
+import type { LiaConversation } from "../../lib/lia-conversation";
 
 type Offer = { serviceId: string; service: string; professionalId: string; professional: string };
 type Catalog = { today: string; offers: Offer[] };
@@ -71,7 +72,10 @@ function LiaPicker({ label, placeholder, value, options, disabled, onChange }: {
   );
 }
 
-export function LiaAvailability({ openBooking }: { openBooking: (target?: ServiceCardTarget) => void }) {
+export function LiaAvailability({ openBooking, initial }: {
+  openBooking: (target?: ServiceCardTarget) => void;
+  initial?: LiaConversation;
+}) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
   const [serviceId, setServiceId] = useState("");
@@ -88,14 +92,21 @@ export function LiaAvailability({ openBooking }: { openBooking: (target?: Servic
         if (!response.ok) throw new Error();
         const data: Catalog = await response.json();
         setCatalog(data);
-        setDate(data.today);
+        const selectedService = data.offers.some((offer) => offer.serviceId === initial?.serviceId)
+          ? initial?.serviceId ?? "" : "";
+        const selectedProfessional = data.offers.some((offer) =>
+          offer.serviceId === selectedService && offer.professionalId === initial?.professionalId)
+          ? initial?.professionalId ?? "" : "";
+        setServiceId(selectedService);
+        setProfessionalId(selectedProfessional);
+        setDate(initial?.date && initial.date >= data.today ? initial.date : data.today);
       } catch {
         if (!controller.signal.aborted) setError(unavailable);
       }
     }
     void loadCatalog();
     return () => controller.abort();
-  }, []);
+  }, [initial]);
 
   const services = [...new Map(catalog?.offers.map((offer) => [offer.serviceId, offer.service]))];
   const professionals = catalog?.offers.filter((offer) => offer.serviceId === serviceId) ?? [];

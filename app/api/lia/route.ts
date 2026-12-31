@@ -33,14 +33,20 @@ export async function GET(request: Request) {
     const db = createAdminClient();
     const catalog = await readClientCatalog(db);
     if (!consult) {
+      const { data: settings } = await db.rpc("get_public_spa_settings");
       return json({
         today: spaToday(),
+        businessHours: settings?.businessHours ?? undefined,
         offers: catalog.flatMap((offer) => offer.id && offer.professionalId
           ? [{
               serviceId: offer.id,
               service: offer.name,
               professionalId: offer.professionalId,
               professional: offer.professionalFullName || offer.professional,
+              description: offer.description,
+              category: offer.category,
+              duration: offer.duration,
+              price: offer.price,
             }]
           : []),
       });

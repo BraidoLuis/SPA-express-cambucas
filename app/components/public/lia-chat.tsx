@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { ChevronLeft, Send, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { availabilityQuestion, liaFaq } from "../../lib/lia-faq";
+import { liaFaq } from "../../lib/lia-faq";
+import { replyLia, type LiaKnowledge } from "../../lib/lia-assistant";
+import { resolveLiaTurn, type LiaConversation } from "../../lib/lia-conversation";
 import { LiaAvailability } from "./lia-availability";
 import type { ServiceCardTarget } from "../../lib/service-card-target";
 import styles from "./lia-chat.module.css";
@@ -18,6 +20,23 @@ type Exchange = {
   answer: string;
   source?: { href: string; title: string };
 };
+
+type KnowledgeCache = { data: LiaKnowledge; loadedAt: number } | null;
+
+async function loadLiaKnowledge(cache: { current: KnowledgeCache }): Promise<LiaKnowledge | undefined> {
+  if (cache.current && Date.now() - cache.current.loadedAt < 60_000) return cache.current.data;
+  try {
+    const response = await fetch("/api/lia", { signal: AbortSignal.timeout(6000) });
+    if (response.ok) {
+      const data = await response.json() as LiaKnowledge;
+      cache.current = { data, loadedAt: Date.now() };
+      return data;
+    }
+  } catch {
+    // As respostas institucionais continuam disponíveis sem o catálogo.
+  }
+  return undefined;
+}
 
 function LiaAvatar({ size }: { size: number }) {
   return (
@@ -41,6 +60,12 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
   const launcher = useRef<HTMLButtonElement>(null);
   const [messages, setMessages] = useState<Exchange[]>([]);
   const [showAvailability, setShowAvailability] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const busy = useRef(false);
+  const knowledge = useRef<KnowledgeCache>(null);
+  const context = useRef<LiaConversation>({});
+  const [availabilitySeed, setAvailabilitySeed] = useState<LiaConversation>();
+  const [availabilityTurn, setAvailabilityTurn] = useState(0);
 
   useEffect(() => {
     const panel = conversation.current;
@@ -63,29 +88,28 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
     }
   }
 
-  function ask(question: string) {
-    const topic = liaFaq.find((entry) => entry.title === question || entry.terms.test(question.toLowerCase()));
-    if ((!topic || topic.title === "Serviços e preços") && availabilityQuestion.test(question)) {
-      setShowAvailability(true);
-      setMessages((previous) => [...previous, {
-        question,
-        answer: "Escolha o serviço, a profissional e a data para eu consultar a agenda.",
-      }]);
-      return;
-    }
-    setShowAvailability(false);
-    setMessages((previous) => [...previous, {
-      question,
-      answer: topic?.answer || "Ainda não tenho uma resposta pronta para essa dúvida. Tente um dos assuntos abaixo ou fale com a equipe do SPA.",
-      source: topic?.source ?? { title: "Falar com o SPA", href: "/#contato" },
-    }]);
+  async function ask(question: string) {
+    if (busy.current) return;
+    busy.current = true;
+    setThinking(true);
+    const data = await loadLiaKnowledge(knowledge);
+    const turn = resolveLiaTurn(question, context.current, data);
+    const reply = replyLia(turn.question, data);
+    context.current = turn.context;
+    setAvailabilitySeed(turn.seed);
+    setAvailabilityTurn((value) => value + 1);
+    setShowAvailability(Boolean(reply.availability));
+    setMessages((previous) => [...previous, { question, answer: reply.answer, source: reply.source }]);
+    busy.current = false;
+    setThinking(false);
   }
 
   function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
     if (!question) return;
-    ask(question);
+    if (busy.current) return;
+    void ask(question);
     setDraft("");
   }
 
@@ -165,10 +189,10 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
               )}
             </div>
           ))}
-          {showAvailability ? <LiaAvailability openBooking={openBookingFromChat} /> : (
+          {showAvailability ? <LiaAvailability key={availabilityTurn} initial={availabilitySeed} openBooking={openBookingFromChat} /> : (
             <div className={styles.topics} aria-label="Dúvidas frequentes">
               {liaFaq.map((topic) => (
-                <button type="button" key={topic.title} onClick={() => ask(topic.title)}>{topic.title}</button>
+                <button type="button" key={topic.title} disabled={thinking} onClick={() => void ask(topic.title)}>{topic.title}</button>
               ))}
             </div>
           )}
@@ -177,7 +201,11 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
         <div className={styles.actions}>
           <button
             type="button"
-            onClick={() => setShowAvailability((visible) => !visible)}
+            onClick={() => {
+              setAvailabilitySeed(undefined);
+              setAvailabilityTurn((value) => value + 1);
+              setShowAvailability((visible) => !visible);
+            }}
             aria-expanded={showAvailability}
           >
             {showAvailability ? "Fechar consulta" : "Ver horários"}
@@ -200,7 +228,7 @@ export function LiaChat({ openBooking, openServices }: LiaChatProps) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
           />
-          <button type="submit" aria-label="Enviar mensagem" disabled={!draft.trim()}>
+          <button type="submit" aria-label="Enviar mensagem" disabled={!draft.trim() || thinking}>
             <Send aria-hidden="true" size={20} />
           </button>
         </form>
