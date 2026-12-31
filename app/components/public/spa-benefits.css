@@ -1,10 +1,101 @@
 /* Public header and floating actions */
 .public-header nav :is(a, button),
 .public-header .header-actions button.primary {
-  font-family: var(--font-header), Arial, sans-serif;
+  font-family: var(--font-sans), Arial, sans-serif;
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.public-nav-icon { display: none; }
+
+@media (max-width: 720px) {
+  .public-header {
+    gap: 6px;
+  }
+
+  .public-header .header-actions {
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .public-header .header-actions button.primary {
+    min-height: 38px;
+    padding: 7px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .public-site .hero-carousel {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .public-header .menu {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #d9c5d4;
+    border-radius: 50%;
+    background: #fff9fc;
+    color: #684032;
+  }
+
+  .public-header nav.open {
+    top: calc(100% + 2px);
+    left: 12px;
+    right: 12px;
+    gap: 3px;
+    padding: 8px;
+    align-items: stretch;
+    border: 1px solid #e3d2df;
+    border-radius: 18px;
+    background: #fffafc;
+    box-shadow: 0 12px 28px #47233e26;
+  }
+
+  .public-header nav :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 11px;
+    text-align: left;
+    font-size: 14px;
+    color: #533047;
+  }
+
+  .public-header nav :is(a, button):is(:hover, :focus-visible) {
+    background: #f1e4ef;
+  }
+
+  .public-header .public-nav-icon {
+    display: block;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: #89643d;
+  }
+
+  .dark-theme .public-header .menu,
+  .dark-theme .public-header nav.open {
+    background: #302331;
+    color: #f8e8f2;
+    border-color: #61475b;
+  }
+
+  .dark-theme .public-header nav :is(a, button),
+  .dark-theme .public-header .public-nav-icon {
+    color: #f8e8f2;
+  }
+
+  .dark-theme .public-header nav :is(a, button):is(:hover, :focus-visible) {
+    background: #493347;
+  }
 }
 
 .public-site > .spa-floating-actions .floating-booking-cta {

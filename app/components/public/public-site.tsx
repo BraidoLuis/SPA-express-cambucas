@@ -14,9 +14,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  House,
+  Info,
+  LogIn,
   MapPin,
   Menu,
   Phone,
+  Sparkles,
+  X,
 } from "lucide-react";
 import {
   getPublicSpaSettings,
@@ -76,6 +81,8 @@ export function PublicSite({
   goAdmin: () => void;
 }) {
   const [menu, setMenu] = useState(false);
+  const navigationRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [homeFilter, setHomeFilter] = useState("Todos");
   const [homeSearch, setHomeSearch] = useState("");
   const [homeProfessional, setHomeProfessional] = useState("all");
@@ -83,10 +90,33 @@ export function PublicSite({
   const focusedCard = useRef<ServiceCardTarget | null>(null);
   const [aboutSlide, setAboutSlide] = useState(0);
   const [heroSlide, setHeroSlide] = useState(0);
+  const heroTouch = useRef<{ x: number; y: number } | null>(null);
+  const heroSwipeTime = useRef(0);
   const homeCarousel = useRef<HTMLDivElement>(null);
   const [catalog, setCatalog] = useState<Service[]>(fallbackServices);
   const [publicSettings, setPublicSettings] =
   useState<PublicSpaSettings | null>(null);
+
+  useEffect(() => {
+    if (!menu) return;
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node &&
+        !navigationRef.current?.contains(event.target) &&
+        !menuButtonRef.current?.contains(event.target)) setMenu(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenu(false);
+        menuButtonRef.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menu]);
 
   useEffect(() => {
     let active = true;
@@ -293,13 +323,13 @@ export function PublicSite({
         <a href="#inicio" aria-label="Início">
           <Logo compact />
         </a>
-        <nav className={menu ? "open" : ""}>
-          <a href="#inicio">Início</a>
-          <a href="#sobre">Sobre nós</a>
-          <a href="#servicos">Serviços</a>
-          <a href="#contato">Contato</a>
-          <button className="nav-admin" onClick={goAdmin}>
-            Entrar
+        <nav ref={navigationRef} id="public-navigation" aria-label="Navegação principal" className={menu ? "open" : ""}>
+          <a href="#inicio" onClick={() => setMenu(false)}><House className="public-nav-icon" aria-hidden="true" />Início</a>
+          <a href="#sobre" onClick={() => setMenu(false)}><Info className="public-nav-icon" aria-hidden="true" />Sobre nós</a>
+          <a href="#servicos" onClick={() => setMenu(false)}><Sparkles className="public-nav-icon" aria-hidden="true" />Serviços</a>
+          <a href="#contato" onClick={() => setMenu(false)}><MapPin className="public-nav-icon" aria-hidden="true" />Contato</a>
+          <button className="nav-admin" onClick={() => { setMenu(false); goAdmin(); }}>
+            <LogIn className="public-nav-icon" aria-hidden="true" />Entrar
           </button>
         </nav>
         <div className="header-actions">
@@ -309,11 +339,14 @@ export function PublicSite({
           </button>
         </div>
         <button
+          ref={menuButtonRef}
           className="menu"
           onClick={() => setMenu(!menu)}
-          aria-label="Abrir menu"
+          aria-label={menu ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={menu}
+          aria-controls="public-navigation"
         >
-          <Menu aria-hidden="true" />
+          {menu ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
       </header>
 
@@ -325,6 +358,30 @@ export function PublicSite({
               : "hero-general"
           }`}
           id="inicio"
+          onTouchStart={(event) => {
+            if (event.touches.length !== 1) { heroTouch.current = null; return; }
+            const touch = event.touches[0];
+            heroTouch.current = { x: touch.clientX, y: touch.clientY };
+          }}
+          onTouchCancel={() => { heroTouch.current = null; }}
+          onTouchEnd={(event) => {
+            const start = heroTouch.current;
+            heroTouch.current = null;
+            if (!start || event.touches.length || !window.matchMedia("(max-width: 720px)").matches) return;
+            const touch = event.changedTouches[0];
+            if (!touch) return;
+            const dx = touch.clientX - start.x;
+            const dy = touch.clientY - start.y;
+            if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+            heroSwipeTime.current = Date.now();
+            changeHeroSlide(dx < 0 ? 1 : -1);
+          }}
+          onClickCapture={(event) => {
+            if (Date.now() - heroSwipeTime.current < 350) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          }}
         >
           <div className="hero-slide-content" key={heroSlide}>
             <div className="hero-copy">

@@ -82,14 +82,6 @@ const sans = localFont({
   display: "swap",
 });
 
-const headerFont = localFont({
-  src: "./fonts/dm-sans/DMSans-Variable.ttf",
-  variable: "--font-header",
-  weight: "100 1000",
-  style: "normal",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
@@ -172,7 +164,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${display.variable} ${sans.variable} ${headerFont.variable}`}>
+      <body className={`${display.variable} ${sans.variable}`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
