@@ -1,8 +1,3 @@
-"use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-
 const benefits = [
   {
     title: "Cuidado personalizado",
@@ -105,81 +100,28 @@ function BenefitIllustration({
 }
 
 export function SpaBenefits() {
-  const [position, setPosition] = useState(3);
-  const [animate, setAnimate] = useState(true);
-  const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const moving = useRef(false);
-  const slides = [...benefits.slice(-3), ...benefits, ...benefits.slice(0, 3)];
-
-  const move = useCallback((direction: number) => {
-    if (moving.current) return;
-    moving.current = true;
-    setPosition((current) => current + direction);
-  }, []);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReducedMotion(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  useEffect(() => {
-    if (paused || hovered || focused || reducedMotion) return;
-    const timer = window.setInterval(() => {
-      if (!document.hidden) move(1);
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [paused, hovered, focused, reducedMotion, move]);
-
-  function finishMove() {
-    if (position === 2 || position === benefits.length + 3) {
-      setAnimate(false);
-      setPosition(position === 2 ? benefits.length + 2 : 3);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        setAnimate(true);
-        moving.current = false;
-      }));
-    } else {
-      moving.current = false;
-    }
-  }
-
   return (
     <section className="quick-benefits" aria-label="Diferenciais do SPA"
-      aria-roledescription="carrossel"
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+      aria-roledescription="carrossel">
       <div className="quick-benefits-inner">
-        <div className="benefits-viewport">
-          <div className={`benefits-track ${animate ? "" : "benefits-track-jump"}`}
-            style={{ transform: `translateX(calc(var(--benefit-step) * -${position}))` }}
-            onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === "transform") finishMove(); }}>
-        {slides.map((benefit, index) => (
-          <article className="spa-benefit" key={`${benefit.illustration}-${index}`}
-            aria-hidden={index < 3 || index >= benefits.length + 3 ? true : undefined}>
-            <span className="spa-benefit-icon">
-              <BenefitIllustration kind={benefit.illustration} />
-            </span>
-            <div className="spa-benefit-copy">
-              <b>{benefit.title}</b>
-              <small>{benefit.description}</small>
-            </div>
-          </article>
-        ))}
+        <div className="benefits-viewport" tabIndex={0} aria-label="Benefícios do SPA">
+          <div className="benefits-track">
+            {[false, true].map((duplicate) => (
+              <div className="benefits-group" key={String(duplicate)} aria-hidden={duplicate || undefined}>
+                {benefits.map((benefit) => (
+                  <article className="spa-benefit" key={benefit.illustration}>
+                    <span className="spa-benefit-icon">
+                      <BenefitIllustration kind={benefit.illustration} />
+                    </span>
+                    <div className="spa-benefit-copy">
+                      <b>{benefit.title}</b>
+                      <small>{benefit.description}</small>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ))}
           </div>
-        </div>
-        <div className="benefits-controls">
-          <button type="button" aria-label="Benefício anterior" onClick={() => move(-1)}><ChevronLeft size={17} /></button>
-          <button type="button" aria-label={paused ? "Retomar carrossel" : "Pausar carrossel"} onClick={() => setPaused(!paused)}>
-            {paused ? <Play size={15} /> : <Pause size={15} />}
-          </button>
-          <button type="button" aria-label="Próximo benefício" onClick={() => move(1)}><ChevronRight size={17} /></button>
         </div>
       </div>
     </section>
