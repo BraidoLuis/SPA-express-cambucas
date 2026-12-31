@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { bookingToday, formatBookingDate, isBookingDate, shiftBookingDate } from "./booking-calendar";
+import { bookingToday, bookingDayWindow, formatBookingDate, isBookingDate, shiftBookingDate } from "./booking-calendar";
 
 describe("datas de agendamento no calendário do SPA", () => {
+  it("centraliza a data escolhida e respeita o primeiro dia agendável", () => {
+    expect(bookingDayWindow("2027-01-05", "2027-01-01")[3]).toBe("2027-01-05");
+    expect(bookingDayWindow("2027-01-01", "2027-01-01")[0]).toBe("2027-01-01");
+    expect(bookingDayWindow("2027-01-02", "2027-01-01")).toEqual([
+      "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07",
+    ]);
+  });
   it.each([
     ["2026-10-09T02:59:59Z", "2026-10-08"],
     ["2026-10-09T03:00:00Z", "2026-10-09"],

@@ -1,0 +1,103 @@
+.picker {
+  --date-paper: #fff8ed;
+  --date-ink: #502338;
+  --date-bubble: #ecdbe7;
+  --date-gold: #91602d;
+  --date-line: #a98572;
+  --date-active: #572740;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+:global(.dark-theme) .picker {
+  --date-paper: #211720;
+  --date-ink: #fff1f8;
+  --date-bubble: #443044;
+  --date-gold: #d5ab72;
+  --date-line: #957481;
+}
+
+.pickerLabel {
+  color: var(--date-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.picker .pickerTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--date-line);
+  border-radius: 10px;
+  background: var(--date-paper);
+  color: var(--date-ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+}
+
+.pickerTrigger svg { color: var(--date-gold); flex: none; }
+
+.calendar {
+  padding: 9px;
+  border: 1px solid var(--date-line);
+  border-radius: 12px;
+  background: var(--date-paper);
+}
+
+.calendar[hidden] { display: none; }
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--date-ink);
+}
+
+.calendarHeader strong { font-size: 14px; }
+
+.picker :is(.calendarHeader button, .calendarGrid button) {
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--date-ink);
+  font-size: 14px;
+}
+
+.calendarHeader button { width: 36px; }
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.calendarGrid > span {
+  align-self: center;
+  color: var(--date-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.picker :is(.calendarGrid button, .calendarHeader button):hover:not(:disabled) {
+  background: var(--date-bubble);
+}
+
+.picker .calendarGrid button[aria-pressed="true"] {
+  background: var(--date-active);
+  color: #fff8ed;
+}
+
+.picker button:disabled { opacity: 0.5; cursor: default; }
+.picker button:focus-visible { outline: 2px solid var(--date-gold); outline-offset: -2px; }

@@ -29,6 +29,12 @@ export function shiftBookingDate(value: string, days: number): string {
   return calendarValue(date);
 }
 
+export function bookingDayWindow(selected: string, today: string): string[] {
+  const start = shiftBookingDate(selected, -3);
+  const first = start < today ? today : start;
+  return Array.from({ length: 7 }, (_, index) => shiftBookingDate(first, index));
+}
+
 export function formatBookingDate(value: string, options: Intl.DateTimeFormatOptions = {}): string {
   // UTC representa somente os componentes da data, sem convertê-la em um horário local.
   return new Intl.DateTimeFormat("pt-BR", { ...options, timeZone: "UTC" })

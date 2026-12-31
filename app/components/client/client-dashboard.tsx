@@ -1,10 +1,11 @@
 "use client";
 import { ServiceProviderAvatar } from "../shared/service-provider-avatar";
 import { SpaFooter } from "../shared/spa-footer";
+import { BookingDatePicker } from "../shared/booking-date-picker";
 import { CatalogFilterPanel } from "../shared/catalog-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Service } from "../../lib/spa-data";
-import { bookingToday, formatBookingDate, isBookingDate, shiftBookingDate } from "../../lib/booking-calendar";
+import { bookingToday, bookingDayWindow, formatBookingDate, isBookingDate } from "../../lib/booking-calendar";
 import { Logo, ThemeToggle } from "../shared/spa-ui";
 import type { AuthProfile } from "../../lib/services/auth-service";
 import { getClientCatalog } from "../../lib/services/catalog-service";
@@ -77,6 +78,22 @@ function ServiceScheduling({
   const [availabilityReload, setAvailabilityReload] = useState(0);
   const availabilityVersion = useRef(0);
   const selectedDateRef = useRef(selectedDate);
+  const dayStrip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = dayStrip.current;
+    if (!strip) return;
+    const center = () => {
+      const active = strip.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!active) return;
+      const bounds = active.getBoundingClientRect();
+      const container = strip.getBoundingClientRect();
+      strip.scrollTo({ left: strip.scrollLeft + bounds.left - container.left - (strip.clientWidth - bounds.width) / 2, behavior: "instant" });
+    };
+    const frame = requestAnimationFrame(center);
+    const observer = new ResizeObserver(center);
+    observer.observe(strip);
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
+  }, [selectedDate, selected]);
   const pendingLiaTime = useRef<string | undefined>(undefined);
   const handledTarget = useRef<ServiceCardTarget | undefined>(undefined);
   const clientCarousel = useRef<HTMLDivElement>(null);
@@ -237,10 +254,6 @@ function ServiceScheduling({
     selectedDateRef.current = value;
     resetAvailability(true);
     setSelectedDate(value);
-  }
-
-  function moveDate(days: number) {
-    selectDate(shiftBookingDate(selectedDateRef.current, days));
   }
 
   function openService(service: Service) {
@@ -470,41 +483,18 @@ function ServiceScheduling({
             <span className="eyebrow">ESCOLHA SEU HORÁRIO</span>
             <h2>Disponibilidade de {selected.professional}</h2>
             <p>Selecione uma data para ver os horários livres.</p>
-            <div className="availability-month">
-              <label htmlFor="client-booking-date">Data do atendimento</label>
-              <div className="availability-date-controls">
-                <button
-                  type="button"
-                  aria-label="Dia anterior"
-                  disabled={bookingSubmitting || selectedDate <= today}
-                  onClick={() => moveDate(-1)}
-                >
-                  <ChevronLeft aria-hidden="true" />
-                </button>
-                <input
-                  id="client-booking-date"
-                  type="date"
-                  disabled={bookingSubmitting}
-                  min={today}
-                  value={selectedDate}
-                  onChange={(event) => selectDate(event.target.value)}
-                />
-                <button
-                  type="button"
-                  aria-label="Próximo dia"
-                  disabled={bookingSubmitting}
-                  onClick={() => moveDate(1)}
-                >
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              </div>
+            <div className="booking-date-field">
+              <BookingDatePicker label="Data do atendimento" value={selectedDate} min={today}
+                disabled={bookingSubmitting} onChange={selectDate} />
             </div>
-            <div className="availability-days">
-              {Array.from({ length: 6 }, (_, index) => shiftBookingDate(selectedDate, index)).map((value) => (
+            <div className="availability-days" ref={dayStrip} aria-label="Dias do atendimento">
+              {bookingDayWindow(selectedDate, today).map((value) => (
                 <button
                   type="button"
                   disabled={bookingSubmitting}
                   className={selectedDate === value ? "active" : ""}
+                  aria-pressed={selectedDate === value}
+                  aria-label={formatBookingDate(value, { dateStyle: "full" })}
                   onClick={() => selectDate(value)}
                   key={value}
                 >

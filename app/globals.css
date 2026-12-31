@@ -4196,6 +4196,33 @@ button:disabled { cursor: not-allowed; opacity: .56; }
   margin: 20px 0 10px;
 }
 
+.booking-date-field {
+  margin: 20px 0 10px;
+}
+
+.availability .availability-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.availability .availability-days button { min-width: 0; }
+
+@media (max-width: 720px) {
+  .availability .availability-days {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 3px 0;
+  }
+
+  .availability .availability-days button {
+    flex: 0 0 calc((100% - 12px) / 3);
+    scroll-snap-align: center;
+  }
+}
+
 .availability-month button {
   border: 0;
   background: white;
