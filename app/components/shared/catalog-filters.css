@@ -1,10 +1,62 @@
 .services-tools.catalog-controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px;
-  align-items: stretch;
+  align-items: start;
   margin: 0 0 24px;
 }
+
+.catalog-filter-disclosure { min-width: 0; }
+
+.catalog-filter-trigger-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+
+.catalog-filter-trigger,
+.catalog-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.catalog-filter-trigger svg,
+.catalog-filter-clear svg { width: 16px; height: 16px; }
+.catalog-filter-trigger svg.is-open { transform: rotate(180deg); }
+.catalog-filter-count {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: white;
+  font-size: 11px;
+}
+
+.catalog-filter-panel {
+  display: grid;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.catalog-filter-panel[hidden] { display: none; }
 
 .catalog-controls .catalog-fields {
   display: grid;
@@ -83,6 +135,7 @@
 
 .catalog-controls :is(.service-filter-buttons, .catalog-filters) {
   display: flex;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 7px;
   overflow: visible;
@@ -127,6 +180,8 @@
   min-width: 0;
 }
 
+.client-mobile-carousel-arrows { display: none; }
+
 @media (max-width: 900px) {
   .service-catalog .client-service-grid.mobile-carousel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -145,10 +200,25 @@
   }
 
   .catalog-controls .carousel-arrows { align-self: flex-end; }
-}
-
-@media (max-width: 520px) {
+  .catalog-controls .client-mobile-carousel-arrows { display: flex; }
+  .service-catalog,
+  .service-catalog .catalog-controls { min-width: 0; max-width: 100%; }
   .service-catalog .client-service-grid.mobile-carousel {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    grid-template-columns: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 4px 0 20px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .service-catalog .client-service-grid.mobile-carousel > article {
+    flex: 0 0 86%;
+    max-width: 360px;
+    scroll-snap-align: start;
   }
 }

@@ -1,5 +1,7 @@
 "use client";
 import { ServiceProviderAvatar } from "../shared/service-provider-avatar";
+import { SpaFooter } from "../shared/spa-footer";
+import { CatalogFilterPanel } from "../shared/catalog-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Service } from "../../lib/spa-data";
 import { bookingToday, formatBookingDate, isBookingDate, shiftBookingDate } from "../../lib/booking-calendar";
@@ -78,6 +80,7 @@ function ServiceScheduling({
   const pendingLiaTime = useRef<string | undefined>(undefined);
   const handledTarget = useRef<ServiceCardTarget | undefined>(undefined);
   const clientCarousel = useRef<HTMLDivElement>(null);
+  const [clientNavigation, setClientNavigation] = useState({ previous: false, next: false });
   const filters = ["Todos", ...Array.from(new Set(catalog.map((service) => service.category)))];
   const professionalOptions = useMemo(() => Array.from(new Map(catalog.filter((service) => service.professionalId).map((service) => [service.professionalId!, { id: service.professionalId!, name: service.professionalFullName || service.professional }])).values()).sort((a, b) => a.name.localeCompare(b.name)), [catalog]);
   const visibleServices = catalog.filter((service) => (catalogFilter === "Todos" || service.category === catalogFilter) && (professionalFilter === "all" || service.professionalId === professionalFilter) && matchesServiceSearch(service.name, catalogSearch));
@@ -99,7 +102,33 @@ function ServiceScheduling({
     });
     return () => { cancelled = true; };
   }, [requestedCard, catalog]);
-  function resetClientCarousel() { clientCarousel.current?.scrollTo({ left: 0, behavior: "smooth" }); }
+  useEffect(() => {
+    const carousel = clientCarousel.current;
+    if (!carousel) return;
+    const update = () => {
+      const previous = carousel.scrollLeft > 2;
+      const next = carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 2;
+      setClientNavigation((current) => current.previous === previous && current.next === next ? current : { previous, next });
+    };
+    const frame = requestAnimationFrame(update);
+    const observer = new ResizeObserver(update);
+    observer.observe(carousel);
+    carousel.addEventListener("scroll", update, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      carousel.removeEventListener("scroll", update);
+    };
+  }, [catalog, catalogFilter, catalogSearch, professionalFilter, selected]);
+  function resetClientCarousel() { clientCarousel.current?.scrollTo({ left: 0, behavior: "instant" }); }
+  function slideClient(direction: number) {
+    const carousel = clientCarousel.current;
+    const card = carousel?.querySelector("article");
+    if (carousel && card) {
+      const gap = parseFloat(getComputedStyle(carousel).columnGap) || 0;
+      carousel.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: "smooth" });
+    }
+  }
   const loadCatalog = useCallback(async () => {
     const ticket = requests.begin("catalog");
     if (!ticket) return;
@@ -653,6 +682,8 @@ function ServiceScheduling({
         </p>
       </div>
       <div className="services-tools client-tools catalog-controls">
+        <CatalogFilterPanel activeCount={Number(!!catalogSearch.trim()) + Number(professionalFilter !== "all") + Number(catalogFilter !== "Todos")}
+          onReset={() => { setCatalogSearch(""); setProfessionalFilter("all"); setCatalogFilter("Todos"); resetClientCarousel(); }}>
         <div className="catalog-fields">
         <ServiceSearch
           value={catalogSearch}
@@ -678,6 +709,11 @@ function ServiceScheduling({
             </button>
           ))}
           </div>
+        </div>
+        </CatalogFilterPanel>
+        <div className="carousel-arrows client-mobile-carousel-arrows" aria-label="Navegação dos serviços">
+          <button type="button" disabled={!clientNavigation.previous} onClick={() => slideClient(-1)} aria-label="Serviços anteriores"><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" disabled={!clientNavigation.next} onClick={() => slideClient(1)} aria-label="Próximos serviços"><ChevronRight aria-hidden="true" /></button>
         </div>
       </div>
       {catalogLoading && <div className="catalog-feedback"><span>✦</span><p>Carregando os serviços...</p></div>}
@@ -1200,6 +1236,7 @@ export function ClientDashboard({ logout, profile }: { logout: () => void; profi
           />
         )}
       </main>
+      <SpaFooter client openBooking={() => { goServices(); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
       <div className="spa-floating-actions">
         <LiaChat openBooking={openCardFromChat} openServices={openServicesFromChat} />
       </div>

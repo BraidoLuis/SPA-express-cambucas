@@ -1,56 +1,56 @@
 .footer-top .footer-hours-compact { display: none; }
 
 @media (max-width: 760px) {
-  .public-site > footer {
+  :is(.public-site, .client-portal) > footer {
     padding: 24px 20px calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
-  .public-site .footer-top {
+  :is(.public-site, .client-portal) .footer-top {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
 
-  .public-site .footer-top > div {
+  :is(.public-site, .client-portal) .footer-top > div {
     min-width: 0;
     gap: 5px;
     justify-content: flex-start;
   }
 
-  .public-site .footer-top > div:first-child {
+  :is(.public-site, .client-portal) .footer-top > div:first-child {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
 
-  .public-site .footer-top > div:first-child .logo {
+  :is(.public-site, .client-portal) .footer-top > div:first-child .logo {
     align-items: flex-start !important;
   }
 
-  .public-site .footer-top > div:first-child p {
+  :is(.public-site, .client-portal) .footer-top > div:first-child p {
     grid-column: 1 / -1;
     grid-row: 2;
     margin: 0;
   }
 
-  .public-site .footer-top > div:nth-child(2) {
+  :is(.public-site, .client-portal) .footer-top > div:nth-child(2) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px 12px;
   }
 
-  .public-site .footer-top h4 {
+  :is(.public-site, .client-portal) .footer-top h4 {
     grid-column: 1 / -1;
     margin: 0 0 3px;
     font-size: 16px;
   }
 
-  .public-site .footer-contact-item {
+  :is(.public-site, .client-portal) .footer-contact-item {
     gap: 8px;
     overflow-wrap: anywhere;
   }
 
-  .public-site .footer-hours-full { display: none; }
-  .public-site .footer-hours-compact {
+  :is(.public-site, .client-portal) .footer-hours-full { display: none; }
+  :is(.public-site, .client-portal) .footer-hours-compact {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -58,7 +58,7 @@
     color: #b9aeb7;
   }
 
-  .public-site .copyright {
+  :is(.public-site, .client-portal) .copyright {
     margin-top: 16px;
     padding-top: 12px;
     gap: 6px;
@@ -66,13 +66,13 @@
 }
 
 @media (min-width: 641px) and (max-width: 760px) {
-  .public-site > footer {
+  :is(.public-site, .client-portal) > footer {
     padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (min-width: 761px) {
-  .public-site > footer {
+  :is(.public-site, .client-portal) > footer {
     padding-bottom: calc(182px + env(safe-area-inset-bottom, 0px));
   }
 }

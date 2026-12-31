@@ -66,5 +66,5 @@ export async function readClientCatalog(client: ReturnType<typeof createClient>)
       specialty: row.professionals.specialty,
       image: row.services.image_url || undefined,
     }))
-    .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }) || a.professional.localeCompare(b.professional, "pt-BR"));
 }
