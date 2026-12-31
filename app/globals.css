@@ -14326,6 +14326,33 @@ html.dark-theme,
   object-position: center bottom;
 }
 
+/* O header fixo ocupa espaço no fluxo da página desde a primeira renderização. */
+.public-site {
+  --public-header-height: 88px;
+}
+
+.public-site > main {
+  padding-top: var(--public-header-height);
+}
+
+@media (max-width: 720px) {
+  .public-site {
+    --public-header-height: 76px;
+  }
+}
+
+@media (max-width: 900px) {
+  .public-site .hero-carousel .hero-copy {
+    padding-top: calc(110px - var(--public-header-height));
+  }
+}
+
+@media (max-width: 560px) {
+  .public-site .hero-carousel .hero-copy {
+    padding-top: calc(105px - var(--public-header-height));
+  }
+}
+
 
 /* =========================================================
    PÁGINAS JURÍDICAS
